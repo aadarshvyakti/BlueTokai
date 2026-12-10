@@ -1,0 +1,96 @@
+# Signs the Firefox extension with Mozilla and publishes it so the site can offer
+# a one-click install. Run it by hand after bumping the extension's version, or
+# it runs when web/extension changes on main. The signed .xpi and both browsers'
+# zips go to the rolling "extension" release; scripts/build-vercel.mjs mirrors
+# the matching .xpi onto the site at deploy time.
+#
+# Needs two repository secrets (Settings → Secrets → Actions), free from
+# addons.mozilla.org → Manage API Keys:
+#   AMO_JWT_ISSUER, AMO_JWT_SECRET
+# Without them it still builds and publishes the zips; only the one-click .xpi
+# is skipped.
+name: Extension sign
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['web/extension/**', '.github/workflows/extension-sign.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: extension-sign
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - run: pnpm install --frozen-lockfile
+        working-directory: web
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      # Builds the Chrome and Firefox packages (the zips) into app/public/downloads.
+      - run: pnpm --filter @opentune/extension icons && pnpm --filter @opentune/extension package
+        working-directory: web
+
+      - name: Read the version
+        id: v
+        run: echo "version=$(node -p "require('./web/app/public/downloads/extension.json').version")" >> "$GITHUB_OUTPUT"
+
+      # Signs the Firefox build with Mozilla (unlisted); a no-op without the secrets.
+      - name: Sign for Firefox
+        working-directory: web/extension
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: node scripts/sign-firefox.mjs
+
+      - name: Collect the files
+        id: files
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          cp web/app/public/downloads/*.zip out/
+          xpi=$(find web/extension/.output -maxdepth 1 -name '*.xpi' | head -n 1 || true)
+          if [ -n "$xpi" ]; then cp "$xpi" out/; echo "Signed .xpi: $(basename "$xpi")"; else echo "No signed .xpi (secrets not set)."; fi
+          ls -la out
+
+      # One rolling release holds the current packages; the site fetches the .xpi
+      # whose name matches the version it just built.
+      - name: Publish to the extension release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          set -euo pipefail
+          if ! gh release view extension --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create extension --repo "$GITHUB_REPOSITORY" --title "BlueTokai extension" \
+              --notes "The packaged BlueTokai browser extension. The signed .xpi installs in Firefox in one click; the zips load unpacked in Chromium." --latest=false
+          fi
+          gh release upload extension out/* --repo "$GITHUB_REPOSITORY" --clobber
+          echo "Published extension $VERSION."
+
+      # Redeploys the site so it picks up the new .xpi (empty commit on main; the
+      # Vercel app deploys every push and this token's push starts no workflow).
+      - name: Redeploy the website
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -n "$HOOK" ]; then curl -fsSL -X POST "$HOOK"; exit 0; fi
+          git fetch --quiet origin main
+          sha=$(git -c user.name="github-actions[bot]" -c user.email="41898299+github-actions[bot]@users.noreply.github.com" commit-tree "FETCH_HEAD^{tree}" -p FETCH_HEAD -m "Publish the signed Firefox extension $VERSION on the website [skip deploy]")
+          git push origin "$sha:refs/heads/main"

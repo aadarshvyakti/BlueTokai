@@ -64,9 +64,56 @@ if (!fs.existsSync(path.join(webDir, 'node_modules'))) {
   run('corepack pnpm install --frozen-lockfile', webDir);
 }
 
+// The Firefox add-on id, so Firefox knows which add-on updates.json describes.
+const FIREFOX_ADDON_ID = 'web-extension@bluetokai.app';
+const extDownloads = path.join(webDir, 'app', 'public', 'downloads');
+
+/**
+ * The Mozilla-signed Firefox build, fetched from the rolling "extension" release
+ * (published by .github/workflows/extension-sign.yml) and dropped next to the
+ * zips so the player build serves it. It installs in one click, and Firefox
+ * checks the updates.json written here for new versions. A no-op until a .xpi
+ * is published, or when its version doesn't match the one just built.
+ */
+async function mirrorSignedXpi() {
+  if (!releaseRepo || process.env.FETCH_RELEASES === '0') return;
+  const manifestPath = path.join(extDownloads, 'extension.json');
+  if (!fs.existsSync(manifestPath)) return;
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const version = manifest.version;
+  try {
+    const headers = { Accept: 'application/vnd.github+json', 'User-Agent': `${brandName}-SiteBuilder` };
+    const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(`https://api.github.com/repos/${releaseRepo}/releases/tags/extension`, { headers, signal: AbortSignal.timeout(15_000) });
+    if (res.status === 404) return; // No signed build published yet.
+    if (!res.ok) throw new Error(`extension release: HTTP ${res.status}`);
+    const assets = (await res.json()).assets || [];
+    const asset = assets.find((a) => a.name.endsWith('.xpi') && a.name.includes(`(${version})`));
+    if (!asset) {
+      console.warn(`No signed .xpi for extension ${version} yet; the site offers the Firefox zip.`);
+      return;
+    }
+    const bytes = await download(asset.browser_download_url);
+    fs.writeFileSync(path.join(extDownloads, asset.name), bytes);
+    manifest.files = { ...manifest.files, xpi: asset.name };
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+    const link = `${siteOrigin}/player/downloads/${encodeURIComponent(asset.name)}`;
+    fs.writeFileSync(
+      path.join(extDownloads, 'updates.json'),
+      JSON.stringify({ addons: { [FIREFOX_ADDON_ID]: { updates: [{ version, update_link: link }] } } }, null, 2) + '\n',
+      'utf8',
+    );
+    console.log(`Mirrored signed Firefox ${version} (${bytes.length} bytes) -> ${asset.name}`);
+  } catch (err) {
+    console.warn(`Signed Firefox mirror: ${err?.message || err}`);
+  }
+}
+
 // Build extension icons & Chrome/Firefox packages, then build the Vite web player.
 run('corepack pnpm --filter @opentune/extension icons', webDir);
 run('corepack pnpm --filter @opentune/extension package', webDir);
+await mirrorSignedXpi();
 run('corepack pnpm --filter @opentune/app build', webDir);
 
 // Copy web/app/dist -> site/player
@@ -173,7 +220,8 @@ async function mirrorWindows() {
 }
 
 const apk = await mirrorApk();
-fs.writeFileSync(path.join(downloadDir, 'latest.json'), JSON.stringify(apk, null, 2) + '\n', 'utf8');
+const windows = await mirrorWindows();
+fs.writeFileSync(path.join(downloadDir, 'latest.json'), JSON.stringify({ ...apk, windows }, null, 2) + '\n', 'utf8');
 
 // Point the page at the resolved origin, and stamp static assets with content hashes.
 const siteTextFiles = ['index.html', 'sitemap.xml'];

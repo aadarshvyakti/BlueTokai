@@ -73,6 +73,9 @@ export default defineConfig({
               id: 'web-extension@bluetokai.app',
               strict_min_version: '128.0',
               data_collection_permissions: { required: ['none'] },
+              // The signed .xpi is self-hosted, so Firefox checks here for new
+              // versions (scripts/build-vercel.mjs writes updates.json beside it).
+              update_url: `${PRODUCTION_ORIGIN}${PRODUCTION_PATH}downloads/updates.json`,
             },
           },
         }

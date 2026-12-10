@@ -41,25 +41,53 @@ export function downloadsFor(published: PublishedExtension | null): Download[] {
         'Delete the old folder, then come back to this page: the version above updates on its own.',
       ],
     },
-    {
+    firefoxDownload(published, folder),
+  ];
+}
+
+/**
+ * The Firefox download. Once a Mozilla-signed build is published (files.xpi),
+ * it installs in one click: the browser downloads the .xpi and asks to add it.
+ * Until then, the unsigned zip is loaded as a temporary add-on.
+ */
+function firefoxDownload(published: PublishedExtension | null, folder: (b: Browser) => string): Download {
+  const signed = published?.files.xpi;
+  if (signed) {
+    return {
       browser: 'firefox',
-      title: 'Download for Firefox',
-      detail: 'Firefox 128 or newer',
-      href: published ? downloadUrl(published.files.firefox) : config.extensionFirefoxUrl,
+      title: 'Add to Firefox',
+      detail: 'Firefox 128 or newer · one click, stays installed',
+      href: downloadUrl(signed),
       Icon: FaFirefoxBrowser,
       steps: [
-        `Extract the zip. It holds one folder, ${folder('firefox')}.`,
-        'Open about:debugging#/runtime/this-firefox and choose Load Temporary Add-on.',
-        'Select manifest.json inside that folder.',
-        'Firefox removes temporary add-ons when it quits; a signed version is coming.',
+        'Click Add to Firefox above.',
+        'Choose Add in the box Firefox shows, then Okay.',
+        'That’s it — it stays installed and the player connects on its own.',
       ],
       updateSteps: [
-        `Extract the new zip. It holds ${folder('firefox')}.`,
-        'In about:debugging, choose Load Temporary Add-on and select manifest.json in the new folder.',
-        'Come back to this page: the version above updates on its own.',
+        'Firefox keeps it up to date on its own; there’s nothing to do.',
+        'To update now, click Add to Firefox above and choose Add.',
       ],
-    },
-  ];
+    };
+  }
+  return {
+    browser: 'firefox',
+    title: 'Download for Firefox',
+    detail: 'Firefox 128 or newer',
+    href: published ? downloadUrl(published.files.firefox) : config.extensionFirefoxUrl,
+    Icon: FaFirefoxBrowser,
+    steps: [
+      `Extract the zip. It holds one folder, ${folder('firefox')}.`,
+      'Open about:debugging#/runtime/this-firefox and choose Load Temporary Add-on.',
+      'Select manifest.json inside that folder.',
+      'Firefox removes temporary add-ons when it quits; a signed version is coming.',
+    ],
+    updateSteps: [
+      `Extract the new zip. It holds ${folder('firefox')}.`,
+      'In about:debugging, choose Load Temporary Add-on and select manifest.json in the new folder.',
+      'Come back to this page: the version above updates on its own.',
+    ],
+  };
 }
 
 /** The browser this page is open in, to put its download first. */

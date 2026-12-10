@@ -12,7 +12,9 @@ export function downloadUrl(name: string): string {
 export interface PublishedExtension {
   version: string;
   builtAt: string;
-  files: { chrome: string; firefox: string };
+  // `xpi` is the Mozilla-signed Firefox build, present once it is published: it
+  // installs in one click, where the zips are loaded unpacked.
+  files: { chrome: string; firefox: string; xpi?: string };
 }
 
 export type ExtensionUpdate =
