@@ -4,9 +4,12 @@
  * background's sender check and the popup's tab lookup, so all three agree.
  */
 
-/** GitHub Pages serves the player under one repository path; nothing else on the host may use the bridge. */
-export const PRODUCTION_ORIGIN = 'https://justshivv.github.io';
-export const PRODUCTION_PATH = '/Opentune/player/';
+/** Where the web player lives; only the player path on the production origin may use the bridge. */
+const envObj = typeof process !== 'undefined' && process.env ? process.env : undefined;
+const envOrigin = envObj?.BLUETOKAI_SITE_ORIGIN?.trim().replace(/\/+$/, '')
+  || (envObj?.VERCEL_PROJECT_PRODUCTION_URL?.trim() ? `https://${envObj.VERCEL_PROJECT_PRODUCTION_URL.trim()}` : '');
+export const PRODUCTION_ORIGIN = envOrigin || 'https://bluetokai.vercel.app';
+export const PRODUCTION_PATH = '/player/';
 
 /** Manifest match patterns for the site origins (externally_connectable, the Firefox relay, host access). */
 export function matchPatternsFor(origins: readonly string[]): string[] {

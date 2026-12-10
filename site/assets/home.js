@@ -98,7 +98,10 @@
   /* Releases. releases.json is written next to this page each time the site deploys, and
      the site deploys after every release, so it names the newest build without an edit.
      GitHub's API is asked as well for download counts, when its hourly limit allows. */
-  const LATEST_PAGE = "https://github.com/justshivv/Opentune/releases/latest";
+  const cfg = window.BLUETOKAI_CONFIG || {};
+  const REPO = (cfg.githubRepo || "").trim();
+  const LATEST_PAGE = REPO ? "https://github.com/" + REPO + "/releases/latest" : "#download";
+  const RELEASES_PAGE = REPO ? "https://github.com/" + REPO + "/releases" : "#download";
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const mb = (bytes) => (bytes / 1048576).toFixed(1) + " MB";
   const ago = (iso) => {
@@ -156,7 +159,7 @@
       (apk && apk.size ? " · universal APK, " + mb(apk.size) : "") + ".";
     // Desktop buttons go straight to this release's files once it has them.
     const file = (test) => (rel.assets || []).find((a) => test(a.name));
-    // The Electron app's installers; NepTune Classic is retired, so its files on older releases are passed over.
+    // The Electron app's installers.
     const current = (re) => file((name) => !/^NepTune-Classic-/.test(name) && re.test(name));
     const desktop = { windows: current(/-win-x64\.exe$/) || current(/-win\.exe$/), mac: current(/-mac-arm64\.dmg$/) || current(/\.dmg$/), linux: current(/-linux-x86_64\.AppImage$/) || current(/\.AppImage$/) };
     document.querySelectorAll("[data-desktop]").forEach((link) => {
@@ -167,7 +170,7 @@
     });
     $("rel-intro").textContent = "The newest of " + list.length + (list.length === 1 ? " published build" : " published builds") + ", straight from GitHub Releases.";
     $("rel-source").innerHTML = (live ? "Read live from GitHub." : "As of this site's last update, which follows every release.") +
-      ' <a href="https://github.com/justshivv/Opentune/releases">See every release on GitHub</a>';
+      (REPO ? ' <a href="' + esc(RELEASES_PAGE) + '">See every release on GitHub</a>' : '');
   }
 
   const published = (list) => (Array.isArray(list) ? list.filter((r) => !r.draft && !r.prerelease) : []);
@@ -176,22 +179,29 @@
   getJson("releases.json", { cache: "no-cache" }).then(published)
     .then((list) => { if (list.length) { renderReleases(list, false); shown = true; } })
     .catch(() => {})
-    .then(() => getJson("https://api.github.com/repos/justshivv/Opentune/releases?per_page=10"))
+    .then(() => REPO ? getJson("https://api.github.com/repos/" + REPO + "/releases?per_page=10") : Promise.reject("no-repo"))
     .then(published)
     .then((list) => { if (list.length) { renderReleases(list, true); shown = true; } })
     .catch(() => {})
     .then(() => {
       if (shown) return;
-      $("rel-source").innerHTML = 'Couldn\'t load the list just now. <a href="https://github.com/justshivv/Opentune/releases">See every release on GitHub</a>.';
+      if (!REPO) {
+        $("rel-intro").textContent = "Connect a GitHub repository and push a release tag (e.g. v1.2.0) to publish automated APK and desktop builds here.";
+        $("rel-source").textContent = "Builds publish automatically via GitHub Actions + Vercel.";
+        return;
+      }
+      $("rel-source").innerHTML = 'Couldn\'t load the list just now. <a href="' + esc(RELEASES_PAGE) + '">See every release on GitHub</a>.';
     });
 
-  getJson("https://api.github.com/repos/justshivv/Opentune")
-    .then((repo) => {
-      if (!(repo.stargazers_count > 0)) return;
-      const s = $("stars");
-      s.textContent = "★ " + repo.stargazers_count.toLocaleString("en-US");
-      s.hidden = false;
-    }).catch(() => {});
+  if (REPO) {
+    getJson("https://api.github.com/repos/" + REPO)
+      .then((repo) => {
+        if (!(repo.stargazers_count > 0)) return;
+        const s = $("stars");
+        s.textContent = "★ " + repo.stargazers_count.toLocaleString("en-US");
+        s.hidden = false;
+      }).catch(() => {});
+  }
 
   // ios/source.json is written at deploy time once an iPhone build exists.
   getJson("ios/source.json", { cache: "no-cache" }).then((src) => {

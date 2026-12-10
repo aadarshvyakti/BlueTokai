@@ -14,4 +14,6 @@ interface ImportMeta {
 
 /** Injected by vite.config.ts from web/extension/dev-key/extension-id.txt. */
 declare const DEV_EXTENSION_ID: string;
+declare const BUILD_GITHUB_REPO: string;
+declare const BUILD_SITE_ORIGIN: string;
 

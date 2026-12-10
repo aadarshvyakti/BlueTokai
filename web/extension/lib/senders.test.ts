@@ -1,26 +1,27 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { isOwnPage, isPlayerSender, senderOrigin } from './senders.ts';
-import { isPlayerUrl, matchPatternsFor } from './site.ts';
+import { isPlayerUrl, matchPatternsFor, PRODUCTION_ORIGIN, PRODUCTION_PATH } from './site.ts';
 
-const SITES = ['https://justshivv.github.io', 'http://localhost:5173'];
+const SITES = [PRODUCTION_ORIGIN, 'http://localhost:5173'];
 const BASE = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop/';
 const OWN = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
 const ID = 'abcdefghijklmnopabcdefghijklmnop';
+const PLAYER_BASE = `${PRODUCTION_ORIGIN}${PRODUCTION_PATH}`;
 
 describe('site', () => {
   it('writes manifest patterns for the player path and local development', () => {
-    assert.deepEqual(matchPatternsFor(SITES), ['https://justshivv.github.io/Opentune/player/*', 'http://localhost/*']);
+    assert.deepEqual(matchPatternsFor(SITES), [`${PLAYER_BASE}*`, 'http://localhost/*']);
   });
 
-  it('accepts only the player path on GitHub Pages', () => {
-    assert.equal(isPlayerUrl('https://justshivv.github.io/Opentune/player/#/home', SITES), true);
-    assert.equal(isPlayerUrl('https://justshivv.github.io/Opentune/', SITES), false);
-    assert.equal(isPlayerUrl('https://justshivv.github.io/OtherProject/player/', SITES), false);
-    assert.equal(isPlayerUrl('https://justshivv.github.io/opentune/player/', SITES), false);
+  it('accepts only the player path on the site origin', () => {
+    assert.equal(isPlayerUrl(`${PLAYER_BASE}#/home`, SITES), true);
+    assert.equal(isPlayerUrl(`${PRODUCTION_ORIGIN}/`, SITES), false);
+    assert.equal(isPlayerUrl(`${PRODUCTION_ORIGIN}/OtherProject/player/`, SITES), false);
+    assert.equal(isPlayerUrl(`${PRODUCTION_ORIGIN}/Opentune/player/`, SITES), false);
     // A dot segment is resolved before the path is compared.
-    assert.equal(isPlayerUrl('https://justshivv.github.io/Opentune/player/../../evil/', SITES), false);
-    assert.equal(isPlayerUrl('https://justshivv.github.io/Opentune/player/%2e%2e/%2e%2e/evil/', SITES), false);
+    assert.equal(isPlayerUrl(`${PLAYER_BASE}../../evil/`, SITES), false);
+    assert.equal(isPlayerUrl(`${PLAYER_BASE}%2e%2e/%2e%2e/evil/`, SITES), false);
   });
 
   it('matches the development origin by port', () => {
@@ -30,9 +31,9 @@ describe('site', () => {
   });
 
   it('refuses look-alike hosts, credentials and odd schemes', () => {
-    assert.equal(isPlayerUrl('https://justshivv.github.io.example.com/Opentune/player/', SITES), false);
-    assert.equal(isPlayerUrl('https://someone@justshivv.github.io/Opentune/player/', SITES), false);
-    assert.equal(isPlayerUrl('blob:https://justshivv.github.io/Opentune/player/x', SITES), false);
+    assert.equal(isPlayerUrl(`https://${new URL(PRODUCTION_ORIGIN).hostname}.example.com${PRODUCTION_PATH}`, SITES), false);
+    assert.equal(isPlayerUrl(`https://someone@${new URL(PRODUCTION_ORIGIN).hostname}${PRODUCTION_PATH}`, SITES), false);
+    assert.equal(isPlayerUrl(`blob:${PLAYER_BASE}x`, SITES), false);
     assert.equal(isPlayerUrl('about:srcdoc', SITES), false);
     assert.equal(isPlayerUrl('not a url', SITES), false);
     assert.equal(isPlayerUrl(undefined, SITES), false);
@@ -41,20 +42,20 @@ describe('site', () => {
 
 describe('senders', () => {
   it('lets the player page in, with or without a reported origin', () => {
-    const url = 'https://justshivv.github.io/Opentune/player/';
-    assert.equal(isPlayerSender({ url, origin: 'https://justshivv.github.io' }, SITES), true);
+    const url = PLAYER_BASE;
+    assert.equal(isPlayerSender({ url, origin: PRODUCTION_ORIGIN }, SITES), true);
     assert.equal(isPlayerSender({ url }, SITES), true); // Firefox's relay: no origin
   });
 
   it('lets in every page of the live player, hash routes and deep paths included', () => {
-    const origin = 'https://justshivv.github.io';
+    const origin = PRODUCTION_ORIGIN;
     for (const url of [
-      'https://justshivv.github.io/Opentune/player/',
-      'https://justshivv.github.io/Opentune/player/#/artist/UCabcdefghijklmnopqrstuv',
-      'https://justshivv.github.io/Opentune/player/#/library/playlists',
-      'https://justshivv.github.io/Opentune/player/home',
-      'https://justshivv.github.io/Opentune/player/artist/UCabcdefghijklmnopqrstuv?tab=songs',
-      'https://justshivv.github.io/Opentune/player/library/playlists#top',
+      PLAYER_BASE,
+      `${PLAYER_BASE}#/artist/UCabcdefghijklmnopqrstuv`,
+      `${PLAYER_BASE}#/library/playlists`,
+      `${PLAYER_BASE}home`,
+      `${PLAYER_BASE}artist/UCabcdefghijklmnopqrstuv?tab=songs`,
+      `${PLAYER_BASE}library/playlists#top`,
     ]) {
       assert.equal(isPlayerSender({ url, origin }, SITES), true, url);
       assert.equal(isPlayerSender({ url }, SITES), true, url);
@@ -62,9 +63,9 @@ describe('senders', () => {
   });
 
   it('refuses a frame whose origin differs from its URL', () => {
-    assert.equal(isPlayerSender({ url: 'about:srcdoc', origin: 'https://justshivv.github.io' }, SITES), false);
-    assert.equal(isPlayerSender({ url: 'https://justshivv.github.io/Opentune/player/', origin: 'null' }, SITES), false);
-    assert.equal(isPlayerSender({ url: 'https://justshivv.github.io/Opentune/player/', origin: 'https://example.com' }, SITES), false);
+    assert.equal(isPlayerSender({ url: 'about:srcdoc', origin: PRODUCTION_ORIGIN }, SITES), false);
+    assert.equal(isPlayerSender({ url: PLAYER_BASE, origin: 'null' }, SITES), false);
+    assert.equal(isPlayerSender({ url: PLAYER_BASE, origin: 'https://example.com' }, SITES), false);
   });
 
   it('knows its own pages by id and origin', () => {
@@ -74,8 +75,8 @@ describe('senders', () => {
     assert.equal(isOwnPage({ id: ID, url: 'chrome-extension://otherextensionidotherextension/popup.html' }, BASE, ID), false);
     assert.equal(isOwnPage({ id: ID, url: `${OWN}.evil/popup.html` }, BASE, ID), false);
     // The relay content script shares the id but sits on the player's page.
-    assert.equal(isOwnPage({ id: ID, url: 'https://justshivv.github.io/Opentune/player/' }, BASE, ID), false);
-    assert.equal(isOwnPage({ id: ID, url: `${OWN}/popup.html`, origin: 'https://justshivv.github.io' }, BASE, ID), false);
+    assert.equal(isOwnPage({ id: ID, url: PLAYER_BASE }, BASE, ID), false);
+    assert.equal(isOwnPage({ id: ID, url: `${OWN}/popup.html`, origin: PRODUCTION_ORIGIN }, BASE, ID), false);
   });
 
   it('reports an origin for the refusal message', () => {

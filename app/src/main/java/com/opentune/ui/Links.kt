@@ -142,7 +142,7 @@ object Links {
     fun targetOf(text: String?): LinkTarget? {
         // The app's own add-source link: the address it carries rides inside, still encoded,
         // so it is read with Uri rather than by the text scanners below.
-        if (text != null && text.startsWith("opentune://add-source")) {
+        if (text != null && (text.startsWith("bluetokai://add-source") || text.startsWith("opentune://add-source"))) {
             val carried = runCatching { android.net.Uri.parse(text).getQueryParameter("url") }.getOrNull()
             if (!carried.isNullOrBlank()) return LinkTarget.AddSource(carried)
         }

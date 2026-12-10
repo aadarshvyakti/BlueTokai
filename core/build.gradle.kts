@@ -24,6 +24,24 @@ fun lastFmCredential(name: String): String {
     return "\"$value\""
 }
 
+val brandFile = rootProject.file("brand.config.json")
+val brandJson = if (brandFile.exists()) groovy.json.JsonSlurper().parseText(brandFile.readText()) as Map<*, *> else emptyMap<String, Any>()
+fun brandProp(envKey: String, propKey: String, jsonKey: String, default: String = ""): String {
+    val v = providers.gradleProperty(propKey).orNull?.trim()?.takeIf { it.isNotEmpty() }
+        ?: providers.environmentVariable(envKey).orNull?.trim()?.takeIf { it.isNotEmpty() }
+        ?: (brandJson[jsonKey] as? String)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: default
+    return v.replace("\\", "\\\\").replace("\"", "\\\"")
+}
+val btName = brandProp("BLUETOKAI_APP_NAME", "bluetokaiAppName", "name", "BlueTokai")
+val btScheme = brandProp("BLUETOKAI_SCHEME", "bluetokaiScheme", "scheme", "bluetokai")
+val btGithubRepo = providers.gradleProperty("bluetokaiGithubRepo").orNull?.trim()?.takeIf { it.isNotEmpty() }
+    ?: providers.environmentVariable("BLUETOKAI_GITHUB_REPO").orNull?.trim()?.takeIf { it.isNotEmpty() }
+    ?: providers.environmentVariable("GITHUB_REPOSITORY").orNull?.trim()?.takeIf { it.isNotEmpty() }
+    ?: (brandJson["githubRepo"] as? String)?.trim().orEmpty()
+val btSiteOrigin = brandProp("BLUETOKAI_SITE_ORIGIN", "bluetokaiSiteOrigin", "siteOrigin", "").trimEnd('/')
+val btDiscord = brandProp("BLUETOKAI_DISCORD_URL", "bluetokaiDiscordUrl", "discordInvite", "")
+
 android {
     lint {
         // AGP 8.10's lint can't follow the class hierarchy of classes Kotlin 2.4 compiles, so it
@@ -39,7 +57,7 @@ android {
             version = "3.22.1"
         }
     }
-    compileSdk = 37
+    compileSdkVersion = "android-37.0"
 
     defaultConfig {
         minSdk = 26
@@ -47,6 +65,11 @@ android {
         externalNativeBuild { cmake { cppFlags += "-std=c++17" } }
         buildConfigField("String", "VERSION_NAME", "\"$appVersionName\"")
         buildConfigField("int", "VERSION_CODE", appVersionCode)
+        buildConfigField("String", "APP_NAME", "\"$btName\"")
+        buildConfigField("String", "APP_SCHEME", "\"$btScheme\"")
+        buildConfigField("String", "GITHUB_REPO", "\"${btGithubRepo.replace("\"", "\\\"")}\"")
+        buildConfigField("String", "SITE_ORIGIN", "\"$btSiteOrigin\"")
+        buildConfigField("String", "DISCORD_URL", "\"$btDiscord\"")
         buildConfigField("String", "LASTFM_API_KEY", lastFmCredential("LASTFM_API_KEY"))
         buildConfigField("String", "LASTFM_API_SECRET", lastFmCredential("LASTFM_API_SECRET"))
         // OpenTune's Discord application (named "OpenTune"), which heads the phone's Discord card.

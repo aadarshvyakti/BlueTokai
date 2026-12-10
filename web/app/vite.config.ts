@@ -14,11 +14,44 @@ function devExtensionId(): string {
   }
 }
 
+function readBrandConfig(): Record<string, string> {
+  try {
+    return JSON.parse(readFileSync(new URL('../../brand.config.json', import.meta.url), 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+const brand = readBrandConfig();
+const vercelRepo = process.env.VERCEL_GIT_REPO_OWNER && process.env.VERCEL_GIT_REPO_SLUG
+  ? `${process.env.VERCEL_GIT_REPO_OWNER}/${process.env.VERCEL_GIT_REPO_SLUG}`
+  : '';
+const buildGithubRepo = (
+  process.env.BLUETOKAI_GITHUB_REPO ||
+  process.env.GITHUB_REPOSITORY ||
+  vercelRepo ||
+  brand.githubRepo ||
+  ''
+).trim();
+const vercelOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`
+  : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL.trim()}`
+    : '';
+const buildSiteOrigin = (
+  process.env.BLUETOKAI_SITE_ORIGIN ||
+  vercelOrigin ||
+  brand.siteOrigin ||
+  'https://bluetokai.vercel.app'
+).trim().replace(/\/+$/, '');
+
 export default defineConfig({
-  base: process.env.OPENTUNE_WEB_BASE || '/Opentune/player/',
+  base: process.env.BLUETOKAI_WEB_BASE || process.env.OPENTUNE_WEB_BASE || '/player/',
   plugins: [react(), tailwindcss()],
   define: {
     DEV_EXTENSION_ID: JSON.stringify(devExtensionId()),
+    BUILD_GITHUB_REPO: JSON.stringify(buildGithubRepo),
+    BUILD_SITE_ORIGIN: JSON.stringify(buildSiteOrigin),
   },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

@@ -26,8 +26,10 @@ data class AppConfig(
     val sections: List<RemoteSection> = RemoteConfigProtocol.sectionIds.map { RemoteSection(it) },
     val banners: List<RemoteBanner> = emptyList(), val playlists: List<RemotePlaylist> = emptyList(),
     val sources: List<RemoteSource>? = null,
-    val github: String = "https://github.com/justshivv/Opentune", val discord: String = "https://discord.gg/aqGA9ekG2H",
-    val web: String = "https://justshivv.github.io/Opentune/player/", val tv: String = "https://justshivv.github.io/Opentune/",
+    val github: String = com.opentune.core.BuildConfig.GITHUB_REPO.trim().takeIf { it.isNotEmpty() }?.let { "https://github.com/$it" } ?: "https://github.com/bluetokai",
+    val discord: String = com.opentune.core.BuildConfig.DISCORD_URL.trim(),
+    val web: String = (com.opentune.core.BuildConfig.SITE_ORIGIN.trim().takeIf { it.isNotEmpty() } ?: "https://bluetokai.vercel.app") + "/player/",
+    val tv: String = (com.opentune.core.BuildConfig.SITE_ORIGIN.trim().takeIf { it.isNotEmpty() } ?: "https://bluetokai.vercel.app") + "/",
     val timeoutMs: Long = 8000, val retries: Int = 2, val communityPrompts: Boolean = true,
     /** The optional links the dashboard set (website, privacy, donate and social accounts), by key; unset ones are absent. */
     val extra: Map<String, String> = emptyMap(),
@@ -130,7 +132,7 @@ object RemoteConfigProtocol {
 
 /** Configuration is data, never executable code. Device verification has its own fixed trust policy. */
 object RemoteConfig {
-    const val ORIGIN = "https://addon-opentune.rethinknow.in"
+    const val ORIGIN = ""
 
     /**
      * The dashboard's signing keys this build trusts outright (SPKI, base64). A phone that pinned
@@ -178,6 +180,7 @@ object RemoteConfig {
 
     suspend fun refresh(force: Boolean = false): Boolean = mutex.withLock {
         val p = prefs ?: return@withLock false
+        if (ORIGIN.isEmpty()) return@withLock false
         if (mutable.value.expiresAt <= System.currentTimeMillis()) mutable.value = AppConfig()
         val now = android.os.SystemClock.elapsedRealtime()
         if (!force && lastAttempt != 0L && now - lastAttempt < MIN_GAP_MS) return@withLock current.revision > 0

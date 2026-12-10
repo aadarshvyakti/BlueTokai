@@ -30,7 +30,7 @@ class ConnectGroup(val secret: ByteArray) {
     val encoded: String get() = Base64.getUrlEncoder().withoutPadding().encodeToString(secret)
 
     /** Links that add a device to the group. The secret is in the fragment, which never reaches a server. */
-    val appLink: String get() = "opentune://connect/#$encoded"
+    val appLink: String get() = "bluetokai://connect/#$encoded"
     val webLink: String get() = "$WEB_PLAYER#/settings/devices?join=$encoded"
 
     override fun equals(other: Any?) = other is ConnectGroup && other.secret.contentEquals(secret)
@@ -38,7 +38,7 @@ class ConnectGroup(val secret: ByteArray) {
 
     companion object {
         const val SIZE = 32
-        const val WEB_PLAYER = "https://justshivv.github.io/Opentune/player/"
+        val WEB_PLAYER: String get() = (com.opentune.core.BuildConfig.SITE_ORIGIN.trim().takeIf { it.isNotEmpty() } ?: "https://bluetokai.vercel.app") + "/player/"
         private val random = SecureRandom()
         private val ENCODED = Regex("[A-Za-z0-9_-]{43}")
         private val WEB_SECRET = Regex("[?&#](?:join|connect)=([A-Za-z0-9_-]{43})")
@@ -49,6 +49,7 @@ class ConnectGroup(val secret: ByteArray) {
         fun parse(text: String?): ConnectGroup? {
             val value = text?.trim() ?: return null
             val raw = when {
+                value.startsWith("bluetokai://connect/#") -> value.removePrefix("bluetokai://connect/#")
                 value.startsWith("opentune://connect/#") -> value.removePrefix("opentune://connect/#")
                 value.startsWith(WEB_PLAYER) -> WEB_SECRET.find(value)?.groupValues?.get(1).orEmpty()
                 "://" in value -> return null

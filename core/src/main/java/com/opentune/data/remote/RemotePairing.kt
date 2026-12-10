@@ -125,13 +125,13 @@ class RemoteInvite internal constructor(
         get() {
             val name = PairingCrypto.encode(tvName.toByteArray(UTF_8))
             val body = "1|$host|$port|$tvId|$name|${SecureChannel.hex(id)}|${PairingCrypto.encode(token)}|$expires"
-            return "opentune://remote/#" + PairingCrypto.encode(body.toByteArray(UTF_8))
+            return "bluetokai://remote/#" + PairingCrypto.encode(body.toByteArray(UTF_8))
         }
 
     /** What a scanned code turned out to be, for the phone to say. */
     sealed interface Read {
         data class Invite(val invite: RemoteInvite) : Read
-        /** Not a pairing code for the remote at all (it may be another NepTune code: see [ScannedCode]). */
+        /** Not a pairing code for the remote at all (it may be another BlueTokai code: see [ScannedCode]). */
         data object NotAnInvite : Read
         /** It starts like one, but the rest is cut off or garbled. */
         data object Damaged : Read
@@ -141,7 +141,8 @@ class RemoteInvite internal constructor(
 
     companion object {
         const val LIFETIME_MS = 120_000L
-        private const val PREFIX = "opentune://remote/#"
+        private const val PREFIX = "bluetokai://remote/#"
+        private const val LEGACY_PREFIX = "opentune://remote/#"
 
         fun create(
             host: String,
@@ -161,7 +162,12 @@ class RemoteInvite internal constructor(
 
         /** What [text] is; an invite gets two minutes from [steady], when it was read. */
         fun read(text: String, steady: Long = Lan.steadyMs()): Read {
-            val payload = text.trim().substringAfter(PREFIX, "").ifEmpty { return Read.NotAnInvite }
+            val trimmed = text.trim()
+            val payload = when {
+                trimmed.contains(PREFIX) -> trimmed.substringAfter(PREFIX, "")
+                trimmed.contains(LEGACY_PREFIX) -> trimmed.substringAfter(LEGACY_PREFIX, "")
+                else -> ""
+            }.ifEmpty { return Read.NotAnInvite }
             return runCatching {
                 require(payload.length in 40..1024)
                 val f = String(PairingCrypto.decode(payload), UTF_8).split('|')
@@ -182,7 +188,7 @@ class RemoteInvite internal constructor(
 }
 
 /**
- * Which kind of NepTune code a scan read, so either of the phone's scanners can hand it to the
+ * Which kind of BlueTokai code a scan read, so either of the phone's scanners can hand it to the
  * right place: a TV shows one code to sign it in and another to pair the phone as a remote.
  */
 enum class ScannedCode {
@@ -192,20 +198,20 @@ enum class ScannedCode {
     WEB_SIGN_IN,
     /** A TV's code for pairing this phone as its remote: opentune://remote/… */
     REMOTE,
-    /** Some other NepTune link. */
+    /** Some other BlueTokai link. */
     OTHER_NEPTUNE,
-    /** Not a NepTune code. */
+    /** Not a BlueTokai code. */
     NOT_NEPTUNE;
 
     companion object {
         fun of(text: String): ScannedCode {
             val t = text.trim()
             return when {
-                t.startsWith("opentune://pair/web", ignoreCase = true) -> WEB_SIGN_IN
-                t.startsWith("opentune://pair", ignoreCase = true) -> SIGN_IN
-                t.startsWith("https://justshivv.github.io/Opentune/pair/", ignoreCase = true) -> SIGN_IN
-                t.startsWith("opentune://remote", ignoreCase = true) -> REMOTE
-                t.startsWith("opentune://", ignoreCase = true) -> OTHER_NEPTUNE
+                t.startsWith("bluetokai://pair/web", ignoreCase = true) || t.startsWith("opentune://pair/web", ignoreCase = true) -> WEB_SIGN_IN
+                t.startsWith("bluetokai://pair", ignoreCase = true) || t.startsWith("opentune://pair", ignoreCase = true) -> SIGN_IN
+                t.contains("/pair/", ignoreCase = true) && t.startsWith("https://", ignoreCase = true) -> SIGN_IN
+                t.startsWith("bluetokai://remote", ignoreCase = true) || t.startsWith("opentune://remote", ignoreCase = true) -> REMOTE
+                t.startsWith("bluetokai://", ignoreCase = true) || t.startsWith("opentune://", ignoreCase = true) -> OTHER_NEPTUNE
                 else -> NOT_NEPTUNE
             }
         }

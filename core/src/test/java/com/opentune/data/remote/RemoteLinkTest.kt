@@ -172,7 +172,7 @@ class RemoteLinkTest {
         assertEquals(invite.host, parsed!!.host); assertEquals(invite.port, parsed.port); assertEquals(invite.tvId, parsed.tvId)
         assertEquals("Living room", parsed.tvName)
         assertNull(RemoteInvite.parse(invite.link.dropLast(40)))
-        assertNull(RemoteInvite.parse("opentune://remote/#"))
+        assertNull(RemoteInvite.parse("bluetokai://remote/#"))
         assertNull(RemoteInvite.parse("https://example.com"))
         // Run out, by the phone's own clock from when it read the code.
         val read = RemoteInvite.parse(invite.link, steady = 0)!!
@@ -181,7 +181,7 @@ class RemoteLinkTest {
     }
 
     private fun inviteLink(host: String, expires: Long) =
-        "opentune://remote/#" + PairingCrypto.encode(
+        "bluetokai://remote/#" + PairingCrypto.encode(
             "1|$host|47731|abcd|${PairingCrypto.encode("TV".toByteArray())}|0011223344556677|${PairingCrypto.encode(ByteArray(32))}|$expires".toByteArray(),
         )
 
@@ -199,7 +199,7 @@ class RemoteLinkTest {
         val later = System.currentTimeMillis() + 60_000
         assertEquals(RemoteInvite.Read.OffNetwork("8.8.8.8"), RemoteInvite.read(inviteLink("8.8.8.8", later)))
         assertEquals(RemoteInvite.Read.Damaged, RemoteInvite.read(inviteLink("192.168.1.20", later).let { it.substring(0, it.length - 40) }))
-        assertEquals(RemoteInvite.Read.NotAnInvite, RemoteInvite.read("opentune://pair/#abc"))
+        assertEquals(RemoteInvite.Read.NotAnInvite, RemoteInvite.read("bluetokai://pair/#abc"))
         assertEquals(RemoteInvite.Read.NotAnInvite, RemoteInvite.read("hello"))
         // Addresses a home network really hands out.
         for (host in listOf("10.1.2.3", "172.20.0.4", "100.70.1.2", "169.254.7.8", "fd00::20")) {
@@ -210,10 +210,10 @@ class RemoteLinkTest {
     @Test fun eitherScannerKnowsTheOtherCode() {
         val signIn = com.opentune.data.account.PairingOffer.create("192.168.1.20", 40000)
         assertEquals(ScannedCode.SIGN_IN, ScannedCode.of(signIn.link))
-        assertEquals(ScannedCode.SIGN_IN, ScannedCode.of("https://justshivv.github.io/Opentune/pair/#abc"))
-        assertEquals(ScannedCode.WEB_SIGN_IN, ScannedCode.of("opentune://pair/web#abc"))
+        assertEquals(ScannedCode.SIGN_IN, ScannedCode.of("https://bluetokai.vercel.app/pair/#abc"))
+        assertEquals(ScannedCode.WEB_SIGN_IN, ScannedCode.of("bluetokai://pair/web#abc"))
         assertEquals(ScannedCode.REMOTE, ScannedCode.of(host.createInvite().link))
-        assertEquals(ScannedCode.OTHER_NEPTUNE, ScannedCode.of("opentune://together/ABCD"))
+        assertEquals(ScannedCode.OTHER_NEPTUNE, ScannedCode.of("bluetokai://together/ABCD"))
         assertEquals(ScannedCode.NOT_NEPTUNE, ScannedCode.of("https://example.com"))
         // The sign-in code isn't a pairing code for the remote, and the other way round.
         assertEquals(RemoteInvite.Read.NotAnInvite, RemoteInvite.read(signIn.link))

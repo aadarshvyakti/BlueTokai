@@ -39,6 +39,9 @@ object Core {
             }
         })
         AppSettings.init(app)
+        com.opentune.core.BuildConfig.SITE_ORIGIN.trim().takeIf { it.isNotEmpty() }?.let {
+            com.opentune.data.together.RoomCode.siteOrigin = it
+        }
         DataPolicy.init(app)
         com.opentune.data.lyrics.LyricsTranslator.init(app)
         com.opentune.data.config.RemoteConfig.init(app)

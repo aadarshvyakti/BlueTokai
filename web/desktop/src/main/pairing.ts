@@ -3,7 +3,7 @@ import { createServer, isIPv4, isIPv6, type Server, type Socket } from 'node:net
 import { networkInterfaces } from 'node:os';
 
 /**
- * "Sign in with your phone": the receiving end of NepTune's local-network pairing, as the TV
+ * "Sign in with your phone": the receiving end of BlueTokai's local-network pairing, as the TV
  * and the Compose desktop app have it (core/.../account/SessionPairing.kt and Lan.kt). The
  * phone scans a code holding this computer's address, a port and a one-use key; it connects
  * over the home network and sends its YouTube Music session sealed with that key. Nothing
@@ -132,14 +132,14 @@ export interface Offer {
   also: string[];
 }
 
-/** The QR's link: `opentune://pair/[?take=…&also=…]#<base64url("1|host|port|expires|key")>`. */
+/** The QR's link: `bluetokai://pair/[?take=…&also=…]#<base64url("1|host|port|expires|key")>`. */
 export function linkOf(offer: Offer): string {
   const payload = b64url(Buffer.from(`1|${offer.host}|${offer.port}|${offer.expires}|${b64url(offer.key)}`, 'utf8'));
   const query = [
     ...(offer.take.length ? [`take=${[...offer.take].sort().join(',')}`] : []),
     ...(offer.also.length ? [`also=${offer.also.join(',')}`] : []),
   ];
-  return `opentune://pair/${query.length ? `?${query.join('&')}` : ''}#${payload}`;
+  return `bluetokai://pair/${query.length ? `?${query.join('&')}` : ''}#${payload}`;
 }
 
 // ---- The phone's other sign-ins ------------------------------------------------------

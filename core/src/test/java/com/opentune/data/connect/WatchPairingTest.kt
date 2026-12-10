@@ -113,22 +113,22 @@ class WatchPairingTest {
 
     @Test fun theLinkCarriesThePublicKeyAndNothingElseParses() {
         val key = WatchPairingKey.generate()
-        assertTrue(key.code.link.startsWith("opentune://watch/#"))
+        assertTrue(key.code.link.startsWith("bluetokai://watch/#"))
         assertEquals(key.code, WatchCode.parse(key.code.link))
         assertNull(WatchCode.parse(group.appLink))
-        assertNull(WatchCode.parse("opentune://watch/#short"))
+        assertNull(WatchCode.parse("bluetokai://watch/#short"))
         // The right length, but not a point on the curve.
-        assertNull(WatchCode.parse("opentune://watch/#" + "A".repeat(87)))
+        assertNull(WatchCode.parse("bluetokai://watch/#" + "A".repeat(87)))
         assertNull(WatchCode.parse(null))
     }
 
     @Test fun aTvsCodeSaysItsATvAndCarriesItsRemoteInvite() {
         val code = WatchPairingKey.generate().code
-        val tv = code.onTv("opentune://remote/#abc_DEF-123")
-        assertTrue(tv.link.startsWith("opentune://tv/?remote=abc_DEF-123#"))
+        val tv = code.onTv("bluetokai://remote/#abc_DEF-123")
+        assertTrue(tv.link.startsWith("bluetokai://tv/?remote=abc_DEF-123#"))
         val read = WatchCode.parse(tv.link)
         assertEquals(WatchCode.TV, read?.kind)
-        assertEquals("opentune://remote/#abc_DEF-123", read?.remoteInvite)
+        assertEquals("bluetokai://remote/#abc_DEF-123", read?.remoteInvite)
         // The same key, so the same pairing: only how the phone words it differs.
         assertEquals(code, read)
         assertEquals(code.tag, read?.tag)
@@ -138,16 +138,16 @@ class WatchPairingTest {
 
     @Test fun onlyATvsCodeCarriesARemoteInviteAndOnlyASafeOne() {
         val key = WatchPairingKey.generate().code.link.substringAfter('#')
-        assertNull(WatchCode.parse("opentune://watch/?remote=abc#$key")?.remoteInvite)
-        assertNull(WatchCode.parse("opentune://tv/?remote=a b#$key")?.remoteInvite)
-        assertNull(WatchCode.parse("opentune://tv/#short"))
-        assertNull(WatchCode.parse("opentune://phone/#$key"))
+        assertNull(WatchCode.parse("bluetokai://watch/?remote=abc#$key")?.remoteInvite)
+        assertNull(WatchCode.parse("bluetokai://tv/?remote=a b#$key")?.remoteInvite)
+        assertNull(WatchCode.parse("bluetokai://tv/#short"))
+        assertNull(WatchCode.parse("bluetokai://phone/#$key"))
     }
 
     @Test fun aTvGetsTheGroupTheSameWay() = runBlocking {
         val hub = Hub()
         val key = WatchPairingKey.generate()
-        val tvCode = key.code.onTv("opentune://remote/#xyz")
+        val tvCode = key.code.onTv("bluetokai://remote/#xyz")
         val tv = async { WatchPairing.receive(key, "Living room TV", {}, hub.transport(), 5_000) { true } }
         // The phone scanned the TV's link: parsed back, it seals for the same key.
         val name = WatchPairing.send(WatchCode.parse(tvCode.link)!!, WatchOffer(group.encoded, null, "Pixel 9"), hub.transport(), 5_000)

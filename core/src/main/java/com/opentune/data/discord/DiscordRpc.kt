@@ -65,13 +65,20 @@ object DiscordRpc {
     private const val API = "https://discord.com/api/v10"
     /** The "Get OpenTune" button's page: the repository link the dashboard last set. */
     private val PROJECT_URL get() = com.opentune.data.config.RemoteConfig.current.github
-    private const val APP_NAME = "NepTune"
+    private const val APP_NAME = "BlueTokai"
     /**
      * The app's mark for the card's badge: a hosted copy of the logo. Discord
      * resolves https URLs in the image slots, while Rich Presence asset keys
      * are not resolved for a gateway presence and render as a broken badge.
      */
-    private const val LOGO_URL = "https://raw.githubusercontent.com/justshivv/Opentune/main/site/icon-512.png"
+    private val LOGO_URL: String
+        get() {
+            val site = com.opentune.core.BuildConfig.SITE_ORIGIN.trim().trimEnd('/')
+            if (site.isNotEmpty()) return "$site/icon-512.png"
+            val repo = com.opentune.core.BuildConfig.GITHUB_REPO.trim().trim('/')
+            return if (repo.isNotEmpty()) "https://raw.githubusercontent.com/$repo/main/site/icon-512.png"
+            else "https://bluetokai.vercel.app/icon-512.png"
+        }
     private const val LABEL_MAX = 32
     private const val TEXT_MAX = 128
     private const val MIN_RETRY_MS = 1_000L
@@ -285,7 +292,7 @@ object DiscordRpc {
                 .put("end", wall + ((now.durationMs - now.positionMs).coerceAtLeast(0) / rate).toLong()))
         }
         if (com.opentune.data.isYouTubeId(now.videoId)) {
-            activity.put("buttons", JSONArray().put(fit("Listen on YouTube Music", LABEL_MAX)).put(fit("Get NepTune", LABEL_MAX)))
+            activity.put("buttons", JSONArray().put(fit("Listen on YouTube Music", LABEL_MAX)).put(fit("Get BlueTokai", LABEL_MAX)))
             activity.put("metadata", JSONObject().put("button_urls", JSONArray().put(watch).put(PROJECT_URL)))
         }
         applicationId.takeIf { it.isNotEmpty() }?.let { activity.put("application_id", it) }

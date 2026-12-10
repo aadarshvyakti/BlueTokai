@@ -33,8 +33,8 @@ import okhttp3.Request
 object UpdateLock {
     /** How many releases the installed version may trail the newest one by. */
     const val MAX_BEHIND = 2
-    private const val SITE_LIST = "https://justshivv.github.io/Opentune/releases.json"
-    private const val API_LIST = "https://api.github.com/repos/justshivv/Opentune/releases?per_page=20"
+    private val SITE_LIST get() = BuildConfig.SITE_ORIGIN.trim().takeIf { it.isNotEmpty() }?.let { "$it/releases.json" }.orEmpty()
+    private val API_LIST get() = BuildConfig.GITHUB_REPO.trim().takeIf { it.isNotEmpty() }?.let { "https://api.github.com/repos/$it/releases?per_page=20" }.orEmpty()
     private const val EVERY_MS = 60L * 60 * 1000
     private const val PREFS = "update-lock"
     private const val K_VERSIONS = "versions"
@@ -69,8 +69,8 @@ object UpdateLock {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         if (!force && now - prefs.getLong(K_CHECKED, 0) < EVERY_MS) return@withContext
-        val list = runCatching { fetch(SITE_LIST) }.getOrNull()
-            ?: runCatching { fetch(API_LIST) }.onFailure { Log.w(TAG, "Couldn't read the releases: ${it.message}") }.getOrNull()
+        val list = (SITE_LIST.takeIf { it.isNotEmpty() }?.let { runCatching { fetch(it) }.getOrNull() })
+            ?: (API_LIST.takeIf { it.isNotEmpty() }?.let { runCatching { fetch(it) }.onFailure { e -> Log.w(TAG, "Couldn't read the releases: ${e.message}") }.getOrNull() })
             ?: return@withContext
         val releases = list.mapNotNull { it as? JsonObject }
             .filter { r -> r.bool("draft") != true && r.bool("prerelease") != true }

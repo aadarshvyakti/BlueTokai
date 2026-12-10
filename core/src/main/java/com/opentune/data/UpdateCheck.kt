@@ -43,10 +43,11 @@ import okhttp3.Request
  * such limit, and the APK's address is built from the release's file names.
  */
 object UpdateCheck {
-    private const val LATEST = "https://api.github.com/repos/justshivv/Opentune/releases/latest"
-    private const val LATEST_PAGE = "https://github.com/justshivv/Opentune/releases/latest"
-    private const val DOWNLOADS = "https://github.com/justshivv/Opentune/releases/download"
-    const val RELEASES_PAGE = "https://github.com/justshivv/Opentune/releases"
+    private val REPO = BuildConfig.GITHUB_REPO.trim()
+    private val LATEST get() = "https://api.github.com/repos/$REPO/releases/latest"
+    private val LATEST_PAGE get() = "https://github.com/$REPO/releases/latest"
+    private val DOWNLOADS get() = "https://github.com/$REPO/releases/download"
+    val RELEASES_PAGE get() = if (REPO.isNotEmpty()) "https://github.com/$REPO/releases" else ""
     /** How often the automatic check goes online, at most. */
     private const val AUTO_EVERY_MS = 6L * 60 * 60 * 1000
     /**
@@ -80,6 +81,7 @@ object UpdateCheck {
     }
 
     suspend fun check(): Result = withContext(Dispatchers.IO) {
+        if (REPO.isEmpty()) return@withContext Result.NoReleases
         val abis = Build.SUPPORTED_ABIS.toList()
         val viaApi = runCatching {
             Http.client.newCall(
@@ -153,15 +155,17 @@ object UpdateCheck {
      * names every release uses. Sizes and notes aren't known this way.
      */
     internal fun fromPage(finalUrl: String, abis: List<String>): Release? {
-        val version = TAG_IN_URL.find(finalUrl.substringBefore('?'))?.groupValues?.get(1) ?: return null
+        val clean = finalUrl.substringBefore('?')
+        val version = TAG_IN_URL.find(clean)?.groupValues?.get(1) ?: return null
+        val repoBase = if (REPO.isNotEmpty()) "https://github.com/$REPO" else clean.substringBefore("/releases/tag/")
         val abi = abis.firstOrNull { it in BUILT_FOR } ?: "universal"
-        val name = "NepTune-v$version-$abi.apk"
+        val name = "BlueTokai-v$version-$abi.apk"
         return Release(
             version = version,
-            page = "$RELEASES_PAGE/tag/v$version",
+            page = "$repoBase/releases/tag/v$version",
             notes = "",
-            apk = Asset(name, "$DOWNLOADS/v$version/$name", 0),
-            sums = Asset("SHA256SUMS.txt", "$DOWNLOADS/v$version/SHA256SUMS.txt", 0),
+            apk = Asset(name, "$repoBase/releases/download/v$version/$name", 0),
+            sums = Asset("SHA256SUMS.txt", "$repoBase/releases/download/v$version/SHA256SUMS.txt", 0),
         )
     }
 
@@ -273,7 +277,7 @@ object UpdateCheck {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(com.opentune.core.R.drawable.ic_stat_opentune)
-            .setContentTitle(com.opentune.i18n.Tr.f("NepTune {0} is out", release.version))
+            .setContentTitle(com.opentune.i18n.Tr.f("BlueTokai {0} is out", release.version))
             .setContentText(com.opentune.i18n.Tr.f("Tap to update from {0}", BuildConfig.VERSION_NAME))
             .setContentIntent(open)
             .setAutoCancel(true)

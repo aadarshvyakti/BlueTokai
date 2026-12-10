@@ -21,10 +21,10 @@ android {
         disable += "Instantiatable"
     }
     namespace = "com.opentune.tv"
-    compileSdk = 37
+    compileSdkVersion = "android-37.0"
 
     defaultConfig {
-        applicationId = "com.opentune.tv"
+        applicationId = "com.bluetokai.music.tv"
         // Android 8.0, the same floor as :core.
         minSdk = 26
         targetSdk = 36
@@ -34,14 +34,15 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
-    val releaseKeystore = System.getenv("OPENTUNE_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    val releaseKeystore = (System.getenv("BLUETOKAI_KEYSTORE") ?: System.getenv("OPENTUNE_KEYSTORE"))
+        ?.let(::file)?.takeIf { it.exists() }
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = releaseKeystore
-                storePassword = System.getenv("OPENTUNE_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("OPENTUNE_KEY_ALIAS")
-                keyPassword = System.getenv("OPENTUNE_KEY_PASSWORD")
+                storePassword = System.getenv("BLUETOKAI_KEYSTORE_PASSWORD") ?: System.getenv("OPENTUNE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("BLUETOKAI_KEY_ALIAS") ?: System.getenv("OPENTUNE_KEY_ALIAS")
+                keyPassword = System.getenv("BLUETOKAI_KEY_PASSWORD") ?: System.getenv("OPENTUNE_KEY_PASSWORD")
             }
         }
     }

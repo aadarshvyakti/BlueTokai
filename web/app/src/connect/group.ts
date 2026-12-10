@@ -1,7 +1,10 @@
 import { aesKey, gcmOpen, gcmSeal, toHex } from '@/together/crypto';
 
 const enc = new TextEncoder();
-export const WEB_PLAYER = 'https://justshivv.github.io/Opentune/player/';
+const origin = typeof window !== 'undefined' && window.location?.origin?.startsWith('http')
+  ? window.location.origin
+  : (typeof BUILD_SITE_ORIGIN === 'string' && BUILD_SITE_ORIGIN ? BUILD_SITE_ORIGIN : 'https://bluetokai.vercel.app');
+export const WEB_PLAYER = `${origin}/player/`;
 const ENCODED = /^[A-Za-z0-9_-]{43}$/;
 
 export const toBase64Url = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -43,7 +46,8 @@ export class ConnectGroup {
     const value = text?.trim();
     if (!value) return null;
     let raw: string;
-    if (value.startsWith('opentune://connect/#')) raw = value.slice('opentune://connect/#'.length);
+    if (value.startsWith('bluetokai://connect/#')) raw = value.slice('bluetokai://connect/#'.length);
+    else if (value.startsWith('opentune://connect/#')) raw = value.slice('opentune://connect/#'.length);
     else if (value.startsWith(WEB_PLAYER)) raw = /[?&#](?:join|connect)=([A-Za-z0-9_-]{43})/.exec(value)?.[1] ?? '';
     else if (value.includes('://')) return null;
     else raw = value;
@@ -59,7 +63,7 @@ export class ConnectGroup {
     return toBase64Url(this.secret);
   }
   get appLink(): string {
-    return `opentune://connect/#${this.encoded}`;
+    return `bluetokai://connect/#${this.encoded}`;
   }
   get webLink(): string {
     return `${WEB_PLAYER}#/settings/devices?join=${this.encoded}`;

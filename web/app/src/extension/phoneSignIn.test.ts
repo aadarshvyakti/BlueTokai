@@ -79,7 +79,7 @@ describe('startPhoneSignIn', () => {
     await vi.waitFor(() => expect(states.at(-1)?.step).toBe('code'));
     const tag = await shareTag(publicKey);
     expect(filter['#t']).toEqual([tag]);
-    expect((states.at(-1) as { link: string }).link.startsWith('opentune://pair/web#')).toBe(true);
+    expect((states.at(-1) as { link: string }).link.startsWith('bluetokai://pair/web#')).toBe(true);
 
     // The phone's side (WebShare.kt).
     const phone = await crypto.subtle.generateKey(ecdh, true, ['deriveBits']);

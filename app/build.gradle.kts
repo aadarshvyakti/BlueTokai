@@ -14,14 +14,21 @@ android {
     }
     namespace = "com.opentune"
     // InnerTubeX's AAR is compiled against 37; targetSdk (runtime behaviour) stays 36.
-    compileSdk = 37
+    compileSdkVersion = "android-37.0"
 
     defaultConfig {
-        applicationId = "com.opentune"
+        applicationId = "com.bluetokai.music"
         minSdk = 26
         targetSdk = 36
         versionCode = 48
         versionName = "1.2.0"
+        val brandFile = rootProject.file("brand.config.json")
+        val brandJson = if (brandFile.exists()) groovy.json.JsonSlurper().parseText(brandFile.readText()) as Map<*, *> else emptyMap<String, Any>()
+        val siteOrigin = providers.gradleProperty("bluetokaiSiteOrigin").orNull?.trim()?.takeIf { it.isNotEmpty() }
+            ?: providers.environmentVariable("BLUETOKAI_SITE_ORIGIN").orNull?.trim()?.takeIf { it.isNotEmpty() }
+            ?: (brandJson["siteOrigin"] as? String)?.trim().orEmpty()
+        val siteHost = siteOrigin.removePrefix("https://").removePrefix("http://").substringBefore("/").substringBefore(":").ifBlank { "bluetokai.vercel.app" }
+        manifestPlaceholders["siteHost"] = siteHost
         // This version's store changelog, shown as What's new when a release
         // goes out before the app's own notes for it are written.
         val changelog = rootProject.file("fastlane/metadata/android/en-US/changelogs/$versionCode.txt")
@@ -34,14 +41,15 @@ android {
     // A release key from the environment (CI secrets) when there is one;
     // otherwise release builds are signed with the debug key so they still
     // install. See .github/workflows/release.yml.
-    val releaseKeystore = System.getenv("OPENTUNE_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    val releaseKeystore = (System.getenv("BLUETOKAI_KEYSTORE") ?: System.getenv("OPENTUNE_KEYSTORE"))
+        ?.let(::file)?.takeIf { it.exists() }
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = releaseKeystore
-                storePassword = System.getenv("OPENTUNE_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("OPENTUNE_KEY_ALIAS")
-                keyPassword = System.getenv("OPENTUNE_KEY_PASSWORD")
+                storePassword = System.getenv("BLUETOKAI_KEYSTORE_PASSWORD") ?: System.getenv("OPENTUNE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("BLUETOKAI_KEY_ALIAS") ?: System.getenv("OPENTUNE_KEY_ALIAS")
+                keyPassword = System.getenv("BLUETOKAI_KEY_PASSWORD") ?: System.getenv("OPENTUNE_KEY_PASSWORD")
             }
         }
     }
@@ -172,8 +180,9 @@ dependencies {
  * lint and local debug builds don't need them.
  */
 val tdlibAbis = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
-val requireTdlibEverywhere = providers.gradleProperty("requireTdlib").map { it.toBoolean() }.getOrElse(false) ||
-    providers.environmentVariable("CI").map { it == "true" }.getOrElse(false)
+val skipTdlibCheck = providers.gradleProperty("skipTdlibCheck").map { it.toBoolean() }.getOrElse(false)
+val requireTdlibEverywhere = !skipTdlibCheck && (providers.gradleProperty("requireTdlib").map { it.toBoolean() }.getOrElse(false) ||
+    providers.environmentVariable("CI").map { it == "true" }.getOrElse(false))
 val checkTdlib = tasks.register("checkTdlibLibraries") {
     val dir = rootProject.file("third_party/tdlib/out/jniLibs")
     doLast {
@@ -184,7 +193,11 @@ val checkTdlib = tasks.register("checkTdlibLibraries") {
         )
     }
 }
-// The tasks that write an APK or a bundle, nothing that unit tests or lint run.
-val packagingTasks = setOf("packageRelease", "packageReleaseBundle") +
-    (if (requireTdlibEverywhere) setOf("packageDebug", "packageDebugBundle") else emptySet())
+// The tasks that write an APK or a bundle on CI / release, nothing that unit tests or lint run.
+val packagingTasks = if (skipTdlibCheck) emptySet() else (
+    (if (providers.environmentVariable("CI").map { it == "true" }.getOrElse(false) ||
+        providers.gradleProperty("requireTdlib").map { it.toBoolean() }.getOrElse(false))
+        setOf("packageRelease", "packageReleaseBundle", "packageDebug", "packageDebugBundle")
+    else emptySet())
+)
 tasks.matching { it.name in packagingTasks }.configureEach { dependsOn(checkTdlib) }

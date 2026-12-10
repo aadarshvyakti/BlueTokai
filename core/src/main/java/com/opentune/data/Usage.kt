@@ -25,7 +25,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * lost acknowledgement never counts a day twice. Up to 30 days offline.
  */
 object Usage {
-    private const val CONFIG = "https://justshivv.github.io/Opentune/usage-config.json"
+    private val CONFIG get() = BuildConfig.SITE_ORIGIN.trim().takeIf { it.isNotEmpty() }?.let { "$it/usage-config.json" }.orEmpty()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
     private var prefs: SharedPreferences? = null
@@ -172,6 +172,7 @@ object Usage {
     }
 
     private fun endpoint(now: Long): String? {
+        if (CONFIG.isEmpty()) return null
         if (configAt != 0L && now - configAt < 3600000) return api
         client.newCall(Request.Builder().url(CONFIG).build()).execute().use { response ->
             if (!response.isSuccessful) return null

@@ -50,7 +50,7 @@ class WebSignInTest {
         fun fixed(v: BigInteger) = v.toByteArray().let { if (it.size > 32) it.copyOfRange(it.size - 32, it.size) else ByteArray(32 - it.size) + it }
         val raw = byteArrayOf(4) + fixed(key.w.affineX) + fixed(key.w.affineY)
         val payload = PairingCrypto.encode("w1|${System.currentTimeMillis() + 100_000}|${PairingCrypto.encode(raw)}|discord".toByteArray())
-        return Intent(Intent.ACTION_VIEW, Uri.parse("opentune://pair/web#$payload"))
+        return Intent(Intent.ACTION_VIEW, Uri.parse("bluetokai://pair/web#$payload"))
     }
 
     @Before @After fun clear() {

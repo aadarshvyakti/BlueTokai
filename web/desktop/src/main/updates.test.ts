@@ -31,23 +31,23 @@ test('versions compare by number, and a non-version is never newer', () => {
 test('picks this system’s installer, and nothing it can’t install itself', () => {
   const assets = [
     // The Kotlin app's files share some endings with this app's; they're never picked.
-    'NepTune-Classic-v1.2.0-linux-x86_64.AppImage',
-    'NepTune-Classic-v1.2.0-linux-amd64.deb',
-    'NepTune-1.2.0-win-x64.exe',
-    'NepTune-1.2.0-win-arm64.exe',
-    'NepTune-1.2.0-mac-arm64.dmg',
-    'NepTune-1.2.0-mac-x64.dmg',
-    'NepTune-1.2.0-linux-x86_64.AppImage',
-    'NepTune-1.2.0-linux-amd64.deb',
-    'NepTune-desktop-v1.2.0-SHA256SUMS.txt',
-    'NepTune-Classic-v1.2.0-windows-x64-setup.exe',
+    'BlueTokai-Classic-v1.2.0-linux-x86_64.AppImage',
+    'BlueTokai-Classic-v1.2.0-linux-amd64.deb',
+    'BlueTokai-1.2.0-win-x64.exe',
+    'BlueTokai-1.2.0-win-arm64.exe',
+    'BlueTokai-1.2.0-mac-arm64.dmg',
+    'BlueTokai-1.2.0-mac-x64.dmg',
+    'BlueTokai-1.2.0-linux-x86_64.AppImage',
+    'BlueTokai-1.2.0-linux-amd64.deb',
+    'BlueTokai-desktop-v1.2.0-SHA256SUMS.txt',
+    'BlueTokai-Classic-v1.2.0-windows-x64-setup.exe',
   ].map(asset);
   const at = (host: Partial<Host>) => pickAsset(assets, { platform: 'linux', arch: 'x64', execPath: '/usr/bin/x', ...host });
-  assert.deepEqual(at({ platform: 'win32', arch: 'arm64' })?.asset.name, 'NepTune-1.2.0-win-arm64.exe');
+  assert.deepEqual(at({ platform: 'win32', arch: 'arm64' })?.asset.name, 'BlueTokai-1.2.0-win-arm64.exe');
   assert.equal(at({ platform: 'win32' })?.kind, 'run');
   assert.deepEqual(at({ platform: 'darwin', arch: 'arm64' }), { asset: assets[4], kind: 'open' });
-  assert.deepEqual(at({ appImage: '/home/me/NepTune.AppImage' }), { asset: assets[6], kind: 'replace-appimage' });
-  assert.deepEqual(at({ execPath: '/opt/NepTune/neptune' }), { asset: assets[7], kind: 'open' });
+  assert.deepEqual(at({ appImage: '/home/me/BlueTokai.AppImage' }), { asset: assets[6], kind: 'replace-appimage' });
+  assert.deepEqual(at({ execPath: '/opt/BlueTokai/neptune' }), { asset: assets[7], kind: 'open' });
   // Run from an unpacked folder: no installer fits.
   assert.equal(at({}), null);
   assert.equal(at({ platform: 'freebsd' }), null);
@@ -56,9 +56,9 @@ test('picks this system’s installer, and nothing it can’t install itself', (
 test('reads sha256sum output, text and binary mode', () => {
   const a = 'a'.repeat(64);
   const b = 'B'.repeat(64);
-  const sums = parseSums(`${a}  NepTune-1.2.0-win-x64.exe\n${b} *NepTune-1.2.0-mac-x64.dmg\r\nnot a line\n`);
-  assert.equal(sums.get('NepTune-1.2.0-win-x64.exe'), a);
-  assert.equal(sums.get('NepTune-1.2.0-mac-x64.dmg'), 'b'.repeat(64));
+  const sums = parseSums(`${a}  BlueTokai-1.2.0-win-x64.exe\n${b} *BlueTokai-1.2.0-mac-x64.dmg\r\nnot a line\n`);
+  assert.equal(sums.get('BlueTokai-1.2.0-win-x64.exe'), a);
+  assert.equal(sums.get('BlueTokai-1.2.0-mac-x64.dmg'), 'b'.repeat(64));
   assert.equal(sums.size, 2);
 });
 
@@ -86,10 +86,10 @@ interface Fixture {
 
 function setUp(f: Fixture = {}) {
   const installer = f.installer ?? bytes('the installer');
-  const name = 'NepTune-1.3.0-win-x64.exe';
+  const name = 'BlueTokai-1.3.0-win-x64.exe';
   const tag = 'v1.3.0';
-  const sumsName = `NepTune-desktop-${tag}-SHA256SUMS.txt`;
-  const sums = bytes(`${sha(f.listed ?? installer)}  ${name}\n${'0'.repeat(64)}  NepTune-1.3.0-mac-x64.dmg\n`);
+  const sumsName = `BlueTokai-desktop-${tag}-SHA256SUMS.txt`;
+  const sums = bytes(`${sha(f.listed ?? installer)}  ${name}\n${'0'.repeat(64)}  BlueTokai-1.3.0-mac-x64.dmg\n`);
   const files = new Map<string, Uint8Array>([
     [name, installer],
     [sumsName, sums],
@@ -97,7 +97,7 @@ function setUp(f: Fixture = {}) {
   if (f.signWith !== null) files.set(`${sumsName}.sig`, bytes(signed(sums, f.signWith ?? keys.privateKey)));
   const release = {
     tag_name: tag,
-    html_url: `https://github.com/justshivv/Opentune/releases/tag/${tag}`,
+    html_url: `https://github.com/bluetokai/bluetokai/releases/tag/${tag}`,
     assets: [...files].map(([n, b]) => ({ name: n, browser_download_url: `https://github.com/dl/${n}`, size: b.length })),
   };
   const fetched: string[] = [];
@@ -114,7 +114,7 @@ function setUp(f: Fixture = {}) {
   const downloadDir = mkdtempSync(join(tmpdir(), 'neptune-update-test-'));
   const updater = new Updater({
     version: f.version ?? '1.2.0',
-    host: { platform: 'win32', arch: 'x64', execPath: 'C:\\NepTune\\NepTune.exe' },
+    host: { platform: 'win32', arch: 'x64', execPath: 'C:\\BlueTokai\\BlueTokai.exe' },
     publicKey: f.publicKey ?? PUBLIC,
     downloadDir,
     fetch: fakeFetch,

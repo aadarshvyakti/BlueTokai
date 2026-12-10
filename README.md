@@ -1,40 +1,28 @@
 <p align="center">
-  <img src="docs/banner.webp" alt="NepTune" width="100%">
+  <img src="docs/logo.svg" alt="BlueTokai" width="96" height="96">
 </p>
+
+<h1 align="center">BlueTokai</h1>
 
 <h3 align="center">All of YouTube Music. None of the noise.</h3>
 
 <p align="center">
-  NepTune is a free, open-source player built for one thing: the music. No ads. No account. No subscription.
+  BlueTokai is a free, open-source music player built for one thing: the music. No ads. No account. No subscription.
 </p>
 
 <p align="center">
-  <a href="https://github.com/justshivv/Opentune/releases/latest"><img src="https://img.shields.io/github/v/release/justshivv/Opentune?label=latest%20release&color=8a7cff" alt="Latest release"></a>
-  <a href="https://github.com/justshivv/Opentune/releases"><img src="https://img.shields.io/github/downloads/justshivv/Opentune/total?label=downloads&color=8a7cff" alt="Downloads"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin and Jetpack Compose">
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/311235?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-311235" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/311235/daily?language=Kotlin" alt="justshivv%2FOpentune | Trendshift" width="250" height="55"/></a>
-  <a href="https://trendshift.io/repositories/311235?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-311235" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/311235/weekly?language=Kotlin" alt="justshivv%2FOpentune | Trendshift" width="250" height="55"/></a>
-  <a href="https://trendshift.io/repositories/311235?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-311235" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/311235" alt="justshivv%2FOpentune | Trendshift" width="250" height="55"/></a>
-</p>
-
-<p align="center">
-  <a href="https://rookieenough.github.io/Orion-Data/redirect.html?id=opentune&icon=https%3A%2F%2Fjustshivv.github.io%2FOpentune%2Ficon-512.png"><img src="https://raw.githubusercontent.com/RookieEnough/Orion-Store/refs/heads/main/assets/orion-badge.png" alt="Get it on Orion Store" height="52"></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/justshivv/Opentune/releases/latest"><b>Download</b></a>
+  <a href="#download--install"><b>Download</b></a>
   &nbsp;·&nbsp;
-  <a href="https://justshivv.github.io/Opentune/">Website</a>
+  <a href="site/index.html">Website</a>
   &nbsp;·&nbsp;
-  <a href="https://justshivv.github.io/Opentune/player/">Web player</a>
+  <a href="#automated-publishing-github--vercel">GitHub + Vercel Deploy</a>
   &nbsp;·&nbsp;
   <a href="docs/features.md">Features</a>
-  &nbsp;·&nbsp;
-  <a href="https://discord.gg/aqGA9ekG2H">Discord</a>
 </p>
 
 <h2 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/devices-dark.svg"><img src="docs/icons/devices-light.svg" width="38" height="38" align="absmiddle" alt=""></picture> Available on</h2>
@@ -75,10 +63,10 @@
 | **Listen Together** | Share one room code, and everyone hears the same song at the same second, wherever they are |
 | **Live radio** | More than 50,000 stations from every corner of the world, with your local ones first |
 | **Podcasts & audiobooks** | Long listens that remember exactly where you stopped and pick up right there |
-| **Song recognition** | Hear a song you love? One tap and NepTune names it |
+| **Song recognition** | Hear a song you love? One tap and BlueTokai names it |
 | **Seven player layouts** | Full-screen artwork, vinyl, cassette, a glowing halo and more — seven looks, all in smooth Liquid Glass |
 | **Your library, imported** | Bring your Spotify and YouTube playlists with you, scrobble to Last.fm and ListenBrainz, and connect your own Subsonic server |
-| **Phone as TV remote** | Your phone becomes the remote for NepTune on your TV |
+| **Phone as TV remote** | Your phone becomes the remote for BlueTokai on your TV |
 
 Everything else — offline downloads, local files, casting, Android Auto and more — is in the [full feature list](docs/features.md).
 
@@ -90,59 +78,61 @@ Everything else — offline downloads, local files, casting, Android Auto and mo
 
 | Platform | Get it |
 |---|---|
-| **Android** | The APK from the [latest release](https://github.com/justshivv/Opentune/releases/latest). Android 8.0+; `arm64-v8a` fits most phones, `universal` runs on anything. |
-| **Android TV** | The TV APK from the [releases](https://github.com/justshivv/Opentune/releases), sign in by scanning a code with your phone. [Guide](docs/install.md#android-tv) |
-| **Windows · macOS · Linux** | Desktop builds, attached to the [latest release](https://github.com/justshivv/Opentune/releases/latest). |
-| **Web** | The [web player](https://justshivv.github.io/Opentune/player/), with a small companion extension. [Guide](docs/install.md#web-player-preview) |
+| **Android** | Universal & per-ABI APKs published automatically to GitHub Releases. Android 8.0+; `universal` runs on any phone. |
+| **Android TV** | Dedicated TV APK (`BlueTokai-TV-*.apk`), sign in by scanning a code with your phone. [Guide](docs/install.md#android-tv) |
+| **Windows · macOS · Linux** | Desktop builds (`BlueTokai-*-win/mac/linux`). |
+| **Web** | Hosted at `/player/` on Vercel, with a companion Chrome/Firefox extension packaged alongside the site. |
 | **iOS** (early build) | Through SideStore or AltStore, with your own Apple ID. [Steps](docs/install.md#iphone-and-ipad) |
 
 Every release publishes SHA-256 checksums. The app checks for updates daily and lets you know when a new version is ready.
 
+## Automated Publishing (GitHub + Vercel)
+
+BlueTokai is pre-configured via `brand.config.json`, `vercel.json`, `scripts/build-vercel.mjs`, and `.github/workflows/release.yml`:
+
+1. Push this repository to **GitHub**.
+2. Import the repository in **Vercel** — `vercel.json` automatically builds the companion browser extension zips (`bluetokai-extension-chrome` & `firefox`), compiles the Vite web player at `/player/`, injects your live Vercel URL and GitHub repo (`VERCEL_PROJECT_PRODUCTION_URL` & `VERCEL_GIT_REPO_OWNER`/`SLUG`), prefetches GitHub releases into `site/releases.json`, and serves `site/`.
+3. *(Optional)* Create a Vercel **Deploy Hook** URL and add it to GitHub **Settings → Secrets → Actions** as `VERCEL_DEPLOY_HOOK`. Whenever you push a new tag (e.g. `v1.2.0`) or bump `versionName` on `main`, `.github/workflows/release.yml` builds signed APKs (including `BlueTokai-v*-universal.apk`), publishes the GitHub Release, and automatically triggers Vercel to redeploy with the new APK download buttons and release notes.
+4. *(Optional)* Add `BLUETOKAI_KEYSTORE_BASE64`, `BLUETOKAI_KEYSTORE_PASSWORD`, `BLUETOKAI_KEY_ALIAS`, and `BLUETOKAI_KEY_PASSWORD` in GitHub Secrets for persistent release signing across updates (defaults to debug signing if omitted), and set `BLUETOKAI_SITE_ORIGIN` in GitHub Repository Variables to your live Vercel URL (e.g. `https://your-site.vercel.app`) so Android app updates, Listen Together invites, and TV pairing links match your Vercel domain.
+
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/extension-dark.svg"><img src="docs/icons/extension-light.svg" width="38" height="38" align="absmiddle" alt=""></picture> Addons
 
-NepTune is extensible: connect an addon to add audio sources, including lossless, on your terms. [How addons work](docs/audio-addons.md)
+BlueTokai is extensible: connect an addon to add audio sources, including lossless, on your terms. [How addons work](docs/audio-addons.md)
 
-<a href="https://aertune.vercel.app" target="_blank" rel="noopener noreferrer"><b>AerTune</b></a> is the official addon — lossless audio for NepTune, free, with no account.
+<a href="https://aertune.vercel.app" target="_blank" rel="noopener noreferrer"><b>AerTune</b></a> is the official addon — lossless audio for BlueTokai, free, with no account.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/code-dark.svg"><img src="docs/icons/code-light.svg" width="38" height="38" align="absmiddle" alt=""></picture> Build it yourself
 
 ```
-./gradlew assembleDebug        # app/build/outputs/apk/debug/
-./gradlew testDebugUnitTest    # unit tests
+./gradlew :app:assembleRelease -PuniversalOnly=true -PskipTdlibCheck=true   # Universal APK (local)
+./gradlew testDebugUnitTest                                                  # Android unit tests
+node scripts/build-vercel.mjs                                                # Website + /player/ + extension zips
 ```
 
-Requires JDK 17+ and Android SDK platform 37. Signing, CI and the project layout are covered in [docs/building.md](docs/building.md).
+Requires JDK 21 and Android SDK platform 37.0 (plus Node 24+ / pnpm for web). Signing, CI and the project layout are covered in [docs/building.md](docs/building.md).
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/shield-dark.svg"><img src="docs/icons/shield-light.svg" width="38" height="38" align="absmiddle" alt=""></picture> Privacy
 
-No ads, no account, no tracking of what you play. Anonymous usage counting sends a random installation ID, the app version and daily play totals, and can be turned off in Settings › About. [What is counted](docs/usage-counts.md) · [Privacy policy](https://justshivv.github.io/Opentune/privacy/)
+No ads, no account, no tracking of what you play.
 
-<p align="center">
-  <img src="docs/wave-loop.webp" alt="" width="100%">
-</p>
+## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/groups-dark.svg"><img src="docs/icons/groups-light.svg" width="38" height="38" align="absmiddle" alt=""></picture> Community & Contributing
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/groups-dark.svg"><img src="docs/icons/groups-light.svg" width="38" height="38" align="absmiddle" alt=""></picture> Community
-
-Support, requests and discussion are on [Discord](https://discord.gg/aqGA9ekG2H). Bugs and ideas are tracked in [Issues](https://github.com/justshivv/Opentune/issues).
-
-## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/handshake-dark.svg"><img src="docs/icons/handshake-light.svg" width="38" height="38" align="absmiddle" alt=""></picture> Contributing
-
-- **Report a bug** — open an [issue](https://github.com/justshivv/Opentune/issues) with your device, app version and what happened.
+- **Report a bug** — open a GitHub issue with your device, app version and what happened.
 - **Write code** — fork, branch, run `./gradlew testDebugUnitTest`, and open a pull request. Start with [docs/building.md](docs/building.md).
-- **Translate** — NepTune ships in 36 languages; add yours via [docs/languages.md](docs/languages.md).
+- **Translate** — BlueTokai ships in 36 languages; add yours via [docs/languages.md](docs/languages.md).
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/gavel-dark.svg"><img src="docs/icons/gavel-light.svg" width="38" height="38" align="absmiddle" alt=""></picture> Disclaimer & Legal Notice
 
-NepTune is built by an independent community of contributors. It is not a Google or YouTube product, and it is not endorsed by or affiliated with Google LLC, YouTube or YouTube Music.
+BlueTokai is GPLv3 open-source software. It is not a Google or YouTube product, and it is not endorsed by or affiliated with Google LLC, YouTube or YouTube Music.
 
-- **Everything streams from its source.** NepTune keeps no music library of its own — nothing is hosted or stored by the project. Tracks play directly from their original sources, or from files you keep on your own device.
-- **Your account, your responsibility.** Using third-party services through NepTune must follow those services' terms and the copyright law where you live.
+- **Everything streams from its source.** BlueTokai keeps no music library of its own — nothing is hosted or stored by the project. Tracks play directly from their original sources, or from files you keep on your own device.
+- **Your account, your responsibility.** Using third-party services through BlueTokai must follow those services' terms and the copyright law where you live.
 - **Features can change.** Third-party platforms change over time, and no feature that depends on one is guaranteed to work forever.
-- **Free as in freedom.** NepTune is GPLv3 software: anyone may study, modify and share it, as long as shared copies stay under the same license and come with their source.
+- **Free as in freedom.** BlueTokai is GPLv3 software: anyone may study, modify and share it, as long as shared copies stay under the same license and come with their source.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="docs/icons/license-dark.svg"><img src="docs/icons/license-light.svg" width="38" height="38" align="absmiddle" alt=""></picture> License
 
-NepTune is licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for details.
+BlueTokai is licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for details.
 
 <p align="center">
   <img src="docs/wave-loop.webp" alt="" width="100%">

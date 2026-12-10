@@ -68,13 +68,13 @@ class PairingExtrasTest {
     @Test fun theOfferAsksInItsLinkAndThePayloadStaysAsOldPhonesReadIt() {
         val offer = PairingOffer.create("192.168.1.42", 40000, 1000, take = setOf("lastfm", "nonsense"))
         assertEquals(setOf("lastfm"), offer.take)
-        assertTrue(offer.link.startsWith("opentune://pair/?take=lastfm#"))
+        assertTrue(offer.link.startsWith("bluetokai://pair/?take=lastfm#"))
         assertEquals(offer.payload, offer.link.substringAfter('#'))
         assertEquals(5, String(PairingCrypto.decode(offer.payload)).split('|').size)
         assertEquals(setOf("lastfm"), PairingOffer.parse(offer.payload, 1001, take = "lastfm").take)
         assertEquals(emptySet<String>(), PairingOffer.parse(offer.payload, 1001).take)
         // A device that asks for nothing shows the code exactly as before.
-        assertTrue(PairingOffer.create("192.168.1.42", 40000, 1000).link.startsWith("opentune://pair/#"))
+        assertTrue(PairingOffer.create("192.168.1.42", 40000, 1000).link.startsWith("bluetokai://pair/#"))
     }
 
     @Test fun newPhoneHandsANewDeviceOnlyWhatItAskedFor() {

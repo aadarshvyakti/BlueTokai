@@ -281,7 +281,7 @@ object LibraryCache {
     private fun write(file: File, value: String): Boolean = runCatching {
         val tmp = File(file.path + ".tmp")
         tmp.writeText(value)
-        check(tmp.renameTo(file))
+        java.nio.file.Files.move(tmp.toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
     }.isSuccess
     private fun hash(text: String) = MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 }

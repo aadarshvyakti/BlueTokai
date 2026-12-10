@@ -29,9 +29,9 @@ export function fromBase64Url(text: string): Uint8Array {
   return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
 }
 
-/** The code the phone scans: `opentune://pair/web#base64url("w1|expires|publicKey|take")`. */
+/** The code the phone scans: `bluetokai://pair/web#base64url("w1|expires|publicKey|take")`. */
 export function shareLink(publicKey: string, expires: number, take: readonly string[]): string {
-  return `opentune://pair/web#${toBase64Url(enc.encode(`w1|${expires}|${publicKey}|${take.join(',')}`))}`;
+  return `bluetokai://pair/web#${toBase64Url(enc.encode(`w1|${expires}|${publicKey}|${take.join(',')}`))}`;
 }
 
 /** What the relays index the exchange by; a hash, so it says nothing about the key. */

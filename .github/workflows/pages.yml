@@ -55,6 +55,9 @@ jobs:
         env:
           # The app's own Discord application (a repository variable); see web/extension/lib/discord.ts.
           DISCORD_APP_ID: ${{ vars.DISCORD_APP_ID || secrets.DISCORD_APP_ID }}
+          BLUETOKAI_WEB_BASE: /player/
+          BLUETOKAI_GITHUB_REPO: ${{ github.repository }}
+          BLUETOKAI_SITE_ORIGIN: ${{ vars.BLUETOKAI_SITE_ORIGIN || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
           # The desktop app's Electron binary isn't needed for the site.
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
         run: |
@@ -63,6 +66,14 @@ jobs:
           pnpm build:site
           mkdir -p ../site/player
           cp -R app/dist/. ../site/player/
+          cat > ../site/brand-runtime.js <<EOF
+          window.BLUETOKAI_CONFIG = {
+            "name": "BlueTokai",
+            "githubRepo": "${{ github.repository }}",
+            "siteOrigin": "${{ vars.BLUETOKAI_SITE_ORIGIN || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}",
+            "discordInvite": "${{ vars.BLUETOKAI_DISCORD_URL || '' }}"
+          };
+          EOF
       - name: Latest releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -92,26 +103,26 @@ jobs:
           if ! gh api "repos/${{ github.repository }}/releases/tags/ios" > ios-release.json 2>/dev/null; then
             echo "No iOS build published yet"; rm -f ios-release.json; exit 0
           fi
-          base="https://justshivv.github.io/Opentune"
-          jq --arg base "$base" '
-            (.assets | map(select(.name == "NepTune-iOS.ipa")) + map(select(.name == "OpenTune-iOS.ipa")) | first) as $ipa
+          base="${{ vars.BLUETOKAI_SITE_ORIGIN || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}"
+          jq --arg base "$base" --arg owner "${{ github.repository_owner }}" '
+            (.assets | map(select(.name == "BlueTokai-iOS.ipa")) + map(select(.name == "NepTune-iOS.ipa")) + map(select(.name == "OpenTune-iOS.ipa")) | first) as $ipa
             | if $ipa == null then empty else
             {
-              name: "NepTune",
-              identifier: "io.github.justshivv.opentune",
+              name: "BlueTokai",
+              identifier: ("io.github." + $owner + ".bluetokai"),
               subtitle: "A free music player",
               sourceURL: ($base + "/ios/source.json"),
               website: ($base + "/"),
               iconURL: ($base + "/ios/icon.png"),
-              tintColor: "FF8A65",
+              tintColor: "3B82F6",
               apps: [{
-                name: "NepTune",
-                bundleIdentifier: "com.opentune.ios",
-                developerName: "justshivv",
+                name: "BlueTokai",
+                bundleIdentifier: "com.bluetokai.ios",
+                developerName: $owner,
                 subtitle: "Every song. No ads. No account.",
-                localizedDescription: "A free, open-source music player for the YouTube Music catalogue, with synced lyrics, radio once the queue runs out, background play, lock-screen controls and AirPlay. An early version of the Android app.",
+                localizedDescription: "A free, open-source music player for the YouTube Music catalogue, with synced lyrics, radio once the queue runs out, background play, lock-screen controls and AirPlay.",
                 iconURL: ($base + "/ios/icon.png"),
-                tintColor: "FF8A65",
+                tintColor: "3B82F6",
                 category: "entertainment",
                 versions: [{
                   version: (.name | capture("v(?<v>[0-9][0-9.]*)").v),

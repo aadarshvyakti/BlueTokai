@@ -83,20 +83,20 @@ internal fun CommunityStep(reduceMotion: Boolean) {
         Column(Modifier.widthIn(max = 600.dp).fillMaxWidth()) {
             StepTitle(
                 "Made together",
-                "NepTune is free and open source, and it grows with the people who listen on it. Both of these are optional.",
+                "BlueTokai is free and open source, and it grows with the people who listen on it. Both of these are optional.",
             )
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                CommunityCard(
+                if (CommunityLinks.github.isNotBlank()) CommunityCard(
                     logo = githubLogo,
                     accent = MaterialTheme.colorScheme.onSurface,
                     onAccent = MaterialTheme.colorScheme.surface,
-                    title = "Star NepTune on GitHub",
+                    title = "Star BlueTokai on GitHub",
                     line = "A star helps more listeners find the app. It opens GitHub, where you can star it if you like.",
                     url = { CommunityLinks.github },
                     reduceMotion = reduceMotion,
                     context = context,
                 )
-                CommunityCard(
+                if (CommunityLinks.discord.isNotBlank()) CommunityCard(
                     logo = discordLogo,
                     accent = DISCORD_BLURPLE,
                     onAccent = Color.White,

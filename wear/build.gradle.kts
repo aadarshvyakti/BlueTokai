@@ -22,12 +22,12 @@ android {
     }
     // The code's package; the app's id below is the phone's.
     namespace = "com.opentune.wear"
-    compileSdk = 37
+    compileSdkVersion = "android-37.0"
 
     defaultConfig {
         // The phone app's id, as Wear OS's data layer needs: it only links a phone and a watch app
         // that share their package name and signing key (both are signed with the same key).
-        applicationId = "com.opentune"
+        applicationId = "com.bluetokai.music"
         // Wear OS 3 and later.
         minSdk = 30
         targetSdk = 36
@@ -37,14 +37,15 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
-    val releaseKeystore = System.getenv("OPENTUNE_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    val releaseKeystore = (System.getenv("BLUETOKAI_KEYSTORE") ?: System.getenv("OPENTUNE_KEYSTORE"))
+        ?.let(::file)?.takeIf { it.exists() }
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = releaseKeystore
-                storePassword = System.getenv("OPENTUNE_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("OPENTUNE_KEY_ALIAS")
-                keyPassword = System.getenv("OPENTUNE_KEY_PASSWORD")
+                storePassword = System.getenv("BLUETOKAI_KEYSTORE_PASSWORD") ?: System.getenv("OPENTUNE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("BLUETOKAI_KEY_ALIAS") ?: System.getenv("OPENTUNE_KEY_ALIAS")
+                keyPassword = System.getenv("BLUETOKAI_KEY_PASSWORD") ?: System.getenv("OPENTUNE_KEY_PASSWORD")
             }
         }
     }

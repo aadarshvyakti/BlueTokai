@@ -40,3 +40,9 @@ website-reports/
 
 # Design-check hook cache
 .impeccable/
+
+# Generated release artifacts and Vercel/site build output
+/dist/
+/site/player/
+/site/releases.json
+/site/ios/

@@ -73,7 +73,7 @@ class PairingOffer private constructor(
             take.takeIf { it.isNotEmpty() }?.let { "take=" + it.sorted().joinToString(",") },
             also.takeIf { it.isNotEmpty() }?.let { "also=" + it.joinToString(",") },
         )
-        return "opentune://pair/" + (if (query.isEmpty()) "" else "?" + query.joinToString("&")) + "#" + payload
+        return "bluetokai://pair/" + (if (query.isEmpty()) "" else "?" + query.joinToString("&")) + "#" + payload
     }
 
     /** Whether the code is still good, by this end's own clock. */

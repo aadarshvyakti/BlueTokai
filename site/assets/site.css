@@ -1,7 +1,7 @@
-/* NepTune website. One stylesheet for the home, add-ons and privacy pages.
+/* BlueTokai website. One stylesheet for the home, add-ons and privacy pages.
    A dark room lit by whatever is playing: the hero's light comes from the cover in the
-   player, as the app's own does. Type is Outfit, the app's typeface. Coral is kept for
-   the main action on each screen. */
+   player, as the app's own does. Type is Outfit, the app's typeface. Electric sapphire blue
+   anchors the main action on each screen. */
 
 @font-face {
   font-family: "Outfit";
@@ -27,13 +27,13 @@
   --ink: #f6f6f8;
   --ink-2: #c6c6d0;
   --ink-3: #9494a2;
-  --coral: #ff6b57;
-  --coral-hover: #ff8371;
-  --coral-ink: #1a0905;
-  --coral-text: #ff8d7b;
-  --rose: #ff3d81;
-  --violet: #7b5cff;
-  --amber: #ffb547;
+  --coral: #3b82f6;
+  --coral-hover: #60a5fa;
+  --coral-ink: #041328;
+  --coral-text: #8ab8ff;
+  --rose: #38bdf8;
+  --violet: #6366f1;
+  --amber: #f59e0b;
   --glass: rgb(255 255 255 / 0.04);
   --glass-2: rgb(255 255 255 / 0.07);
 
@@ -143,7 +143,7 @@ h3 { font-size: var(--step-1); font-weight: 650; line-height: 1.25; letter-spaci
 .glasslens { position: absolute; inset: 0; border-radius: inherit; z-index: 0;
   opacity: 0; transition: opacity 0.3s ease; }
 .nav.scrolled .glasslens { opacity: 1; }
-.nav.scrolled .nav-in.lg-on .glasslens { backdrop-filter: url(#neptune-lg); -webkit-backdrop-filter: url(#neptune-lg); }
+.nav.scrolled .nav-in.lg-on .glasslens { backdrop-filter: url(#bluetokai-lg); -webkit-backdrop-filter: url(#bluetokai-lg); }
 .nav-in::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1;
   opacity: 0; transition: opacity 0.3s ease;
   background: rgb(7 7 8 / 0.5);

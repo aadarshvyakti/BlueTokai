@@ -22,9 +22,12 @@ export const optionalLinks = {
 } as const satisfies Record<string, readonly string[] | null>;
 export type OptionalLink = keyof typeof optionalLinks;
 export const socialLinks = ['x', 'instagram', 'youtube', 'telegram', 'reddit'] as const satisfies readonly OptionalLink[];
+const defSite = typeof BUILD_SITE_ORIGIN === 'string' && BUILD_SITE_ORIGIN ? BUILD_SITE_ORIGIN : 'https://bluetokai.vercel.app';
+const defGithub = typeof BUILD_GITHUB_REPO === 'string' && BUILD_GITHUB_REPO ? `https://github.com/${BUILD_GITHUB_REPO}` : 'https://github.com/bluetokai/bluetokai';
+
 export const defaults = (): AppConfig => ({ revision: 0, expiresAt: Infinity, data: {
   sections: sectionIds.map(id => ({ id, enabled: true, title: '' })), banners: [], playlists: [], sources: null,
-  links: { github: 'https://github.com/justshivv/Opentune', discord: 'https://discord.gg/aqGA9ekG2H', web: 'https://justshivv.github.io/Opentune/player/', tv: 'https://justshivv.github.io/Opentune/' },
+  links: { github: defGithub, discord: '', web: `${defSite}/player/`, tv: `${defSite}/` },
   network: { timeoutMs: 8000, retries: 2 }, communityPrompts: true,
 } });
 function check(value: unknown): asserts value { if (!value) throw new Error('Invalid configuration'); }
@@ -42,7 +45,13 @@ export function validateData(value: unknown): ConfigData {
   for (const p of d.playlists) { text(p.title, 100); check(typeof p.browseId === 'string' && /^VL[A-Za-z0-9_-]{8,150}$/.test(p.browseId)); text(p.artwork, 2048, true); if (p.artwork) url(p.artwork); }
   if (d.sources !== null) { list(d.sources, 20); ids(d.sources); for (const s of d.sources) { text(s.name, 80); url(s.url); check(typeof s.enabled === 'boolean'); } }
   check(d.links && typeof d.links === 'object'); const links = d.links as Record<string, unknown>;
-  check(url(links.github).hostname === 'github.com' && ['discord.gg', 'discord.com'].includes(url(links.discord).hostname)); url(links.web); url(links.tv);
+  check(url(links.github).hostname === 'github.com');
+  if (typeof links.discord === 'string' && links.discord.trim()) {
+    check(['discord.gg', 'discord.com'].includes(url(links.discord).hostname));
+  } else {
+    links.discord = '';
+  }
+  url(links.web); url(links.tv);
   // An optional link that's empty, off its own site or not public is dropped, not the whole configuration.
   for (const [key, hosts] of Object.entries(optionalLinks) as [OptionalLink, readonly string[] | null][]) {
     const value = links[key];

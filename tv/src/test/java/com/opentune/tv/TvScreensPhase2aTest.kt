@@ -295,8 +295,8 @@ class TvScreensPhase2aTest {
         show(art = false) {
             PhoneCodePanel(
                 "Sign in with your phone",
-                "On your phone, open NepTune, go to Settings, then Link a device, then TV, and scan this code. Both must be on the same Wi-Fi. It lasts two minutes.",
-                "opentune://pair?h=192.168.1.20&p=41234&k=Zm9vYmFyYmF6cXV4MTIzNDU2Nzg5MA", CodeState.Ready, {}, {},
+                "On your phone, open BlueTokai, go to Settings, then Link a device, then TV, and scan this code. Both must be on the same Wi-Fi. It lasts two minutes.",
+                "bluetokai://pair?h=192.168.1.20&p=41234&k=Zm9vYmFyYmF6cXV4MTIzNDU2Nzg5MA", CodeState.Ready, {}, {},
             )
         }
         compose.onNodeWithText("Cancel").assertIsFocused()
@@ -318,7 +318,7 @@ class TvScreensPhase2aTest {
         show(art = false) {
             PhoneCodePanel(
                 "Pair a phone",
-                "Paired. Open NepTune on the phone, then Settings, Link a device, TV, to use it as a remote.",
+                "Paired. Open BlueTokai on the phone, then Settings, Link a device, TV, to use it as a remote.",
                 null, CodeState.Done, {}, {},
             )
         }

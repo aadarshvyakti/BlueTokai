@@ -72,11 +72,13 @@ class WatchCode internal constructor(
 
     val link: String get() {
         val extra = remoteInvite?.removePrefix(REMOTE_LINK)?.takeIf { kind == TV && it.matches(SAFE) }?.let { "?remote=$it" }.orEmpty()
-        return "opentune://$kind/$extra#" + PairingCrypto.encode(public)
+        return "bluetokai://$kind/$extra#" + PairingCrypto.encode(public)
     }
 
     /** The same key shown by a TV, with [remoteInvite] riding along. */
-    fun onTv(remoteInvite: String?): WatchCode = WatchCode(public, TV, remoteInvite?.takeIf { it.startsWith(REMOTE_LINK) })
+    fun onTv(remoteInvite: String?): WatchCode = WatchCode(public, TV, remoteInvite?.takeIf {
+        it.startsWith(REMOTE_LINK) || it.startsWith(LEGACY_REMOTE_LINK)
+    })
 
     override fun equals(other: Any?) = other is WatchCode && other.public.contentEquals(public)
     override fun hashCode() = public.contentHashCode()
@@ -84,22 +86,23 @@ class WatchCode internal constructor(
     companion object {
         const val WATCH = "watch"
         const val TV = "tv"
-        const val LINK = "opentune://watch/#"
-        const val TV_LINK = "opentune://tv/#"
+        const val LINK = "bluetokai://watch/#"
+        const val TV_LINK = "bluetokai://tv/#"
         /** 65 bytes in base64url without padding. */
         private val ENCODED = Regex("[A-Za-z0-9_-]{87}")
         private val SAFE = Regex("[A-Za-z0-9_-]{1,2000}")
-        private const val REMOTE_LINK = "opentune://remote/#"
+        private const val REMOTE_LINK = "bluetokai://remote/#"
+        private const val LEGACY_REMOTE_LINK = "opentune://remote/#"
 
         /**
-         * The code in a scanned `opentune://watch/#…` or `opentune://tv/…#…` link, checked to be
+         * The code in a scanned `bluetokai://watch/#…` or `bluetokai://tv/…#…` link, checked to be
          * a point on the curve; null for anything else.
          */
         fun parse(text: String?): WatchCode? {
             val value = text?.trim() ?: return null
             val kind = when {
-                value.startsWith("opentune://watch/") -> WATCH
-                value.startsWith("opentune://tv/") -> TV
+                value.startsWith("bluetokai://watch/") || value.startsWith("opentune://watch/") -> WATCH
+                value.startsWith("bluetokai://tv/") || value.startsWith("opentune://tv/") -> TV
                 else -> return null
             }
             val raw = value.substringAfter('#', "")
