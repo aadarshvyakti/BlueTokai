@@ -62,11 +62,14 @@ class UpdateCheckTest {
     }
 
     @Test fun readsTheLatestReleaseFromWhereTheReleasesPageLeads() {
+        // Downloads come from the repository the build names (CI sets it), else the page's own.
+        val base = com.opentune.core.BuildConfig.GITHUB_REPO.trim().takeIf { it.isNotEmpty() }
+            ?.let { "https://github.com/$it" } ?: "https://github.com/justshivv/Opentune"
         val r = UpdateCheck.fromPage("https://github.com/justshivv/Opentune/releases/tag/v1.2.0", listOf("arm64-v8a", "armeabi-v7a"))!!
         assertEquals("1.2.0", r.version)
         assertEquals("BlueTokai-v1.2.0-arm64-v8a.apk", r.apk?.name)
-        assertEquals("https://github.com/justshivv/Opentune/releases/download/v1.2.0/BlueTokai-v1.2.0-arm64-v8a.apk", r.apk?.url)
-        assertEquals("https://github.com/justshivv/Opentune/releases/download/v1.2.0/SHA256SUMS.txt", r.sums?.url)
+        assertEquals("$base/releases/download/v1.2.0/BlueTokai-v1.2.0-arm64-v8a.apk", r.apk?.url)
+        assertEquals("$base/releases/download/v1.2.0/SHA256SUMS.txt", r.sums?.url)
         // A processor releases have no APK of their own for gets the universal one.
         assertEquals("BlueTokai-v1.2.0-universal.apk", UpdateCheck.fromPage("https://github.com/justshivv/Opentune/releases/tag/v1.2.0", listOf("riscv64"))!!.apk?.name)
         // No release yet: the page stays on the release list.

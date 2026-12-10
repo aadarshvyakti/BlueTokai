@@ -161,7 +161,7 @@ internal val SETTINGS_CATEGORIES = listOf(
     SettingsCategory(
         "about", "About", "Community, help and privacy", AppIcons.Info,
         listOf(
-            "Community" to listOf("BlueTokai community", "Support BlueTokai"),
+            "Community" to listOf("BlueTokai community"),
             "Help" to listOf("Show the welcome again", "Export diagnostics"),
             "Privacy" to listOf("Count this phone in usage numbers"),
         ),

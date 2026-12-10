@@ -74,11 +74,6 @@
       "source": "/privacy/:path*",
       "destination": "/",
       "permanent": true
-    },
-    {
-      "source": "/releases.json",
-      "destination": "/download/latest.json",
-      "permanent": false
     }
   ]
 }

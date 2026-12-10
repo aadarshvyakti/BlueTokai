@@ -151,7 +151,7 @@ class WelcomeScreenTest {
         tap("Continue")
         showing("Sign in to YouTube Music")
         tap("Not now")
-        showing("Made together")
+        showing("You're all set")
         back()
         showing("Sign in to YouTube Music")
         tap("Not now")
@@ -180,22 +180,22 @@ class WelcomeScreenTest {
         tap("Skip")
         tap("Continue")
         tap("Not now")
-        showing("Made together")
+        showing("You're all set")
         val shadow = shadowOf(compose.activity)
         while (shadow.nextStartedActivity != null) Unit
 
-        tap("Star BlueTokai on GitHub")
-        val github = shadow.nextStartedActivity
-        assertEquals(Intent.ACTION_VIEW, github.action)
-        assertEquals(Support.REPO, github.dataString)
-        assertTrue(github.hasCategory(Intent.CATEGORY_BROWSABLE))
+        // No GitHub card: only the Discord invitation, when one is configured.
+        compose.onNodeWithText("Star BlueTokai on GitHub").assertDoesNotExist()
 
-        tap("Join the Discord")
-        val discord = shadow.nextStartedActivity
-        assertEquals(Intent.ACTION_VIEW, discord.action)
-        assertEquals(Support.DISCORD, discord.dataString)
+        if (Support.DISCORD.isNotBlank()) {
+            tap("Join the Discord")
+            val discord = shadow.nextStartedActivity
+            assertEquals(Intent.ACTION_VIEW, discord.action)
+            assertEquals(Support.DISCORD, discord.dataString)
+            assertTrue(discord.hasCategory(Intent.CATEGORY_BROWSABLE))
+        }
         // Opening a link is all it does: the welcome stays until it's done.
         assertEquals(0, done)
-        showing("Made together")
+        showing("You're all set")
     }
 }
