@@ -52,6 +52,7 @@ const childEnv = {
   BLUETOKAI_GITHUB_REPO: releaseRepo,
   BLUETOKAI_DISCORD_URL: discordInvite,
   VITE_REMOTE_CONFIG: 'off',
+  BLUETOKAI_HIDE_REPO: '1',
 };
 
 function run(cmd, cwd = webDir) {

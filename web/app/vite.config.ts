@@ -26,7 +26,8 @@ const brand = readBrandConfig();
 const vercelRepo = process.env.VERCEL_GIT_REPO_OWNER && process.env.VERCEL_GIT_REPO_SLUG
   ? `${process.env.VERCEL_GIT_REPO_OWNER}/${process.env.VERCEL_GIT_REPO_SLUG}`
   : '';
-const buildGithubRepo = (
+// BLUETOKAI_HIDE_REPO=1 (the website build) keeps the repository out of the bundle.
+const buildGithubRepo = process.env.BLUETOKAI_HIDE_REPO === '1' ? '' : (
   process.env.BLUETOKAI_GITHUB_REPO ||
   process.env.GITHUB_REPOSITORY ||
   vercelRepo ||
