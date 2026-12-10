@@ -49,6 +49,7 @@ const brandName = (brand.name || 'BlueTokai').trim();
 const childEnv = {
   ...process.env,
   ELECTRON_SKIP_BINARY_DOWNLOAD: '1',
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: '0',
   BLUETOKAI_WEB_BASE: '/player/',
   BLUETOKAI_SITE_ORIGIN: siteOrigin,
   BLUETOKAI_GITHUB_REPO: githubRepo,
