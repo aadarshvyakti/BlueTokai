@@ -493,6 +493,8 @@ export interface BridgeMethods {
     params: { track: DiscordNowPlaying | null; options: DiscordPresenceOptions };
     result: Record<string, never>;
   };
+  /** Desktop app: opens Google's own YouTube Music sign-in window; the result follows as a `yt.authState` event. */
+  'desktop.googleSignIn': { params: Record<string, never>; result: Record<string, never> };
   /** Desktop app: starts a code for the phone to scan; its progress follows as `desktop.phoneSignIn` events. */
   'desktop.phoneSignIn': { params: Record<string, never>; result: PhoneSignInState };
   'desktop.cancelPhoneSignIn': { params: Record<string, never>; result: PhoneSignInState };

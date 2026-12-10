@@ -87,9 +87,32 @@ function Dialog() {
         data-phone-sign-in={state?.step ?? 'starting'}
       >
         <h2 id="phone-sign-in-title" className="self-start type-title-2-emphasized">
-          Sign in with your phone
+          Sign in to YouTube Music
         </h2>
-        <div className="mt-4 grid size-[208px] place-items-center rounded-[18px] bg-white p-3.5" aria-live="polite">
+        {bridge && (
+          <>
+            <button
+              type="button"
+              className={`${primary} mt-4 self-stretch`}
+              onClick={() => {
+                void bridge.call('desktop.googleSignIn', {}).catch(() => undefined);
+                close();
+              }}
+              autoFocus
+            >
+              Sign in with Google
+            </button>
+            <p className="mt-2 self-stretch type-caption-1 text-secondary text-pretty">
+              Opens Google’s own sign-in in a window here. Your password goes straight to Google; only the session stays on this computer.
+            </p>
+            <div className="my-4 flex w-full items-center gap-3 type-caption-1 text-tertiary">
+              <span className="h-px flex-1 bg-quaternary" />
+              or scan with your phone
+              <span className="h-px flex-1 bg-quaternary" />
+            </div>
+          </>
+        )}
+        <div className="grid size-[208px] place-items-center rounded-[18px] bg-white p-3.5" aria-live="polite">
           {qr ? (
             <div className="size-full [&>svg]:size-full" role="img" aria-label="QR code that signs this computer in with your phone" dangerouslySetInnerHTML={{ __html: qr }} />
           ) : (

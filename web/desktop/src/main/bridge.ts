@@ -55,6 +55,8 @@ export interface BridgeDeps {
   telegram: Telegram | null;
   /** Opens Spotify's sign-in window over the app's. */
   spotifySignIn(): void;
+  /** Opens Google's own YouTube Music sign-in window over the app's. */
+  googleSignIn(): void;
   /** Asks the listener, in a dialog of the app's own, whether the app may reach these add-on [origins]; true when they allow it. */
   askHosts(origins: string[]): Promise<boolean>;
   broadcast(event: BridgeEvent): void;
@@ -152,6 +154,9 @@ export class DesktopBridge {
         this.deps.broadcast({ event: 'spotify.authState', data: state });
         return state;
       }
+      case 'desktop.googleSignIn':
+        this.deps.googleSignIn();
+        return {};
       case 'spotify.signIn':
         this.deps.spotifySignIn();
         return {};

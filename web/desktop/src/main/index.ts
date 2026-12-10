@@ -171,6 +171,10 @@ if (!app.requestSingleInstanceLock()) {
       updater,
       telegram,
       spotifySignIn: () => spotify.signIn(window),
+      googleSignIn: () =>
+        youtube.signInWithGoogle(window, () => {
+          void youtube.authState(true).then((data) => broadcast({ event: 'yt.authState', data }));
+        }),
       broadcast,
       async askHosts(origins) {
         const hosts = origins.map((o) => new URL(o).host);
