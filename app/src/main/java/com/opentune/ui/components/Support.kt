@@ -89,6 +89,8 @@ object Support {
         val p = prefs(context)
         val other = Invite.entries.maxOf { p.getLong(it.askedKey, 0) }
         return Invite.entries.firstOrNull { invite ->
+            // Only the Discord invitation, and only when one is configured; never a GitHub star prompt.
+            if (invite != Invite.DISCORD || DISCORD.isBlank()) return@firstOrNull false
             val asked = p.getLong(invite.askedKey, 0)
             shouldAsk(p.getBoolean(invite.doneKey, false), p.getInt("days", 0), asked, now, invite.daysBefore) &&
                 (other == asked || now - other >= APART_MS)

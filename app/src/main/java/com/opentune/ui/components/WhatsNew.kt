@@ -81,7 +81,6 @@ object WhatsNew {
             Note(AppIcons.TouchApp, "Opening and closing the player", "Tap the mini player and its cover grows into the player. Going back from Home while music plays shrinks the app up towards the notification."),
             Note(AppIcons.Download, "Updates that don't fall behind", "The update offered is always the newest, even when several came out since yours. One you put off leaves a red dot on the account button until it's installed, and Settings › Storage can delete a downloaded update."),
             Note(AppIcons.AutoAwesome, "Clarity, as loud as off", "Clarity no longer makes music quieter. Settings still being worked on carry a Beta tag."),
-            Note(AppIcons.Favorite, "Support BlueTokai", "From Settings › About you can star BlueTokai on GitHub, or send a small thank-you."),
         ),
         "0.4.9" to listOf(
             Note(AppIcons.Lock, "Rooms you let people into", "People with the code knock; you let them in or turn them away. Only those you let in can hear what's playing or read the chat, and removing someone locks them out."),

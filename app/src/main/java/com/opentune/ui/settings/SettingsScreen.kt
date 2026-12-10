@@ -2375,7 +2375,7 @@ private fun settingsSections(
                 Entry("Show the welcome again", "welcome onboarding first run start intro pick artists setup") {
                     NavRow("Show the welcome again", { com.opentune.data.Welcome.showAgain() }, summary = "Pick artists, choose a look and sign in, as on the first start", icon = ImageVector.vectorResource(AppIcons.WavingHand))
                 },
-                Entry("Check for updates", "new version release download github") {
+                Entry("Check for updates", "new version release download") {
                     NavRow("Check for updates", {
                         // A release already found opens at once; Update still looks for a newer one first.
                         pendingUpdate?.let { update = it; return@NavRow }
@@ -2385,7 +2385,7 @@ private fun settingsSections(
                                 when (val r = UpdateCheck.checkNow(context)) {
                                     is UpdateCheck.Result.Newer -> update = r.release
                                     UpdateCheck.Result.UpToDate -> message = com.opentune.i18n.Tr.f("You have the latest version ({0}).", BuildConfig.VERSION_NAME)
-                                    UpdateCheck.Result.NoReleases -> message = "No releases are published yet. Builds are on the GitHub branch for now."
+                                    UpdateCheck.Result.NoReleases -> message = "No new version is published yet."
                                     is UpdateCheck.Result.Failed -> message = com.opentune.i18n.Tr.f("Couldn't check: {0}", r.reason)
                                 }
                             } finally {
@@ -2395,7 +2395,7 @@ private fun settingsSections(
                     }, summary = pendingUpdate?.let { com.opentune.i18n.Tr.f("BlueTokai {0} is ready to install. You have {1}.", it.version, BuildConfig.VERSION_NAME) } ?: com.opentune.i18n.Tr.f("Current version: {0}", BuildConfig.VERSION_NAME), icon = ImageVector.vectorResource(AppIcons.Update), dot = pendingUpdate != null, busy = checkingUpdates)
                 },
                 Entry("Check for updates automatically", "update new version release auto") {
-                    ToggleRow("Check for updates automatically", ui.checkForUpdates, { v -> AppSettings.updateUi { it.copy(checkForUpdates = v) }; com.opentune.data.UpdateCheck.schedule(context) }, summary = "Checks GitHub for new versions and offers updates", icon = ImageVector.vectorResource(AppIcons.Autorenew))
+                    ToggleRow("Check for updates automatically", ui.checkForUpdates, { v -> AppSettings.updateUi { it.copy(checkForUpdates = v) }; com.opentune.data.UpdateCheck.schedule(context) }, summary = "Checks for new versions and offers updates", icon = ImageVector.vectorResource(AppIcons.Autorenew))
                 },
                 Entry("Count this phone in usage numbers", "anonymous usage statistics analytics counter privacy telemetry") {
                     ToggleRow(
@@ -2405,19 +2405,6 @@ private fun settingsSections(
                         summary = "Anonymous stats only — no account or song data",
                         icon = ImageVector.vectorResource(AppIcons.Info),
                     )
-                },
-                Entry("Contributors", "contributors github community helpers developers") {
-                    NavRow("Contributors", { contributorsOpen = true }, summary = "The people who pitch in with fixes and improvements", icon = ImageVector.vectorResource(AppIcons.People))
-                },
-                Entry("Star on GitHub", "star github rate like") {
-                    NavRow("Star on GitHub", {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, com.opentune.ui.components.Support.REPO.toUri())) }
-                    }, summary = "Helps other people find BlueTokai", icon = ImageVector.vectorResource(AppIcons.Star))
-                },
-                Entry("Source code", "github open source license gpl") {
-                    NavRow("Source code", {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, links.github.toUri())) }
-                    }, summary = links.github.removePrefix("https://").trimEnd('/') + " · GPL v3", icon = ImageVector.vectorResource(AppIcons.Code))
                 },
             ) + (if (links.discord.isNotBlank()) listOf(
                 Entry("BlueTokai community", "github discord community addons developer") { CommunityBanner() },

@@ -44,7 +44,6 @@ import com.opentune.ui.components.Support
 import com.opentune.ui.components.glass
 import com.opentune.ui.settings.DISCORD_BLURPLE
 import com.opentune.ui.settings.discordLogo
-import com.opentune.ui.settings.githubLogo
 import com.opentune.ui.theme.AppIcons
 import com.opentune.ui.theme.Icon
 import com.opentune.ui.theme.Text
@@ -82,20 +81,10 @@ internal fun CommunityStep(reduceMotion: Boolean) {
         Spacer(Modifier.height(topInset()))
         Column(Modifier.widthIn(max = 600.dp).fillMaxWidth()) {
             StepTitle(
-                "Made together",
-                "BlueTokai is free and open source, and it grows with the people who listen on it. Both of these are optional.",
+                "You're all set",
+                "Search for anything and press play. BlueTokai is free, with no ads.",
             )
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (CommunityLinks.github.isNotBlank()) CommunityCard(
-                    logo = githubLogo,
-                    accent = MaterialTheme.colorScheme.onSurface,
-                    onAccent = MaterialTheme.colorScheme.surface,
-                    title = "Star BlueTokai on GitHub",
-                    line = "A star helps more listeners find the app. It opens GitHub, where you can star it if you like.",
-                    url = { CommunityLinks.github },
-                    reduceMotion = reduceMotion,
-                    context = context,
-                )
                 if (CommunityLinks.discord.isNotBlank()) CommunityCard(
                     logo = discordLogo,
                     accent = DISCORD_BLURPLE,
