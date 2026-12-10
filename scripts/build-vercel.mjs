@@ -87,12 +87,14 @@ fs.writeFileSync(
 const downloadDir = path.join(siteDir, 'download');
 const APK_NAME = 'BlueTokai.apk';
 
-async function save(bytes, name, tag, published) {
-  fs.writeFileSync(path.join(downloadDir, APK_NAME), bytes);
-  console.log(`Mirrored ${name} (${bytes.length} bytes) -> site/download/${APK_NAME}`);
+const EXE_NAME = 'BlueTokai-Setup.exe';
+
+async function save(bytes, name, tag, published, as = APK_NAME) {
+  fs.writeFileSync(path.join(downloadDir, as), bytes);
+  console.log(`Mirrored ${name} (${bytes.length} bytes) -> site/download/${as}`);
   return {
     available: true,
-    file: `/download/${APK_NAME}`,
+    file: `/download/${as}`,
     version: String(tag || '').replace(/^v/, ''),
     published: published || null,
     size: bytes.length,
@@ -146,6 +148,27 @@ async function mirrorApk() {
     }
   }
   console.warn('No published release has an Android APK yet; the download button will say so.');
+  return { available: false };
+}
+
+/** The Windows installer (64-bit) of the newest release that has one, attached by
+ *  electron-desktop.yml after the release workflow starts it. */
+async function mirrorWindows() {
+  if (!releaseRepo || process.env.FETCH_RELEASES === '0') return { available: false };
+  try {
+    const headers = { Accept: 'application/vnd.github+json', 'User-Agent': `${brandName}-SiteBuilder` };
+    const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(`https://api.github.com/repos/${releaseRepo}/releases?per_page=20`, { headers, signal: AbortSignal.timeout(15_000) });
+    if (!res.ok) throw new Error(`releases API: HTTP ${res.status}`);
+    for (const rel of (await res.json()).filter((r) => !r.draft && !r.prerelease)) {
+      const exes = (rel.assets || []).filter((a) => a.name.endsWith('.exe'));
+      const asset = exes.find((a) => /x64/i.test(a.name)) || exes[0];
+      if (asset) return save(await download(asset.browser_download_url), asset.name, rel.tag_name, rel.published_at, EXE_NAME);
+    }
+  } catch (err) {
+    console.warn(`Windows mirror: ${err?.message || err}`);
+  }
   return { available: false };
 }
 

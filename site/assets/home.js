@@ -115,9 +115,26 @@
     $("hero-meta").textContent = "Android app coming soon · Web player available now";
   }
 
+  /* The Windows installer, download/BlueTokai-Setup.exe, described in the same file. */
+  function windows(exe) {
+    const link = document.querySelector("[data-latest-exe]");
+    if (!link) return;
+    if (exe && exe.available) {
+      const el = $("win-size");
+      if (exe.size) { el.textContent = mb(exe.size); el.hidden = false; }
+      return;
+    }
+    link.removeAttribute("download");
+    link.href = "player/";
+    link.textContent = "Coming soon \u00b7 open the web player";
+    link.classList.remove("btn-primary");
+    $("win-note").textContent = "The Windows app is being built. Until then, the web player works on any computer.";
+  }
+
   fetch("download/latest.json", { cache: "no-cache" })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .then((apk) => {
+      windows(apk && apk.windows);
       if (!apk || !apk.available) return comingSoon();
       const size = apk.size ? mb(apk.size) : "";
       ["dl-size", "dl-size2"].forEach((id) => { const el = $(id); if (el && size) { el.textContent = size; el.hidden = false; } });
@@ -132,5 +149,5 @@
         check.hidden = false;
       }
     })
-    .catch(comingSoon);
+    .catch(() => { comingSoon(); windows(null); });
 })();
