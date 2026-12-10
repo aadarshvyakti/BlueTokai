@@ -89,7 +89,8 @@ async function mirrorSignedXpi() {
     if (res.status === 404) return; // No signed build published yet.
     if (!res.ok) throw new Error(`extension release: HTTP ${res.status}`);
     const assets = (await res.json()).assets || [];
-    const asset = assets.find((a) => a.name.endsWith('.xpi') && a.name.includes(`(${version})`));
+    // GitHub strips spaces and brackets from asset names, so match on the version itself.
+    const asset = assets.find((a) => a.name.endsWith('.xpi') && a.name.includes(version));
     if (!asset) {
       console.warn(`No signed .xpi for extension ${version} yet; the site offers the Firefox zip.`);
       return;

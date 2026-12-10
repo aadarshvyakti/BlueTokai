@@ -22,6 +22,12 @@ permissions:
   contents: write
   actions: write
 
+# One release build at a time; a newer push supersedes an in-flight one rather
+# than piling up several hour-long builds that all try to publish the same tag.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   tdlib:
     if: ${{ !contains(github.event.head_commit.message, '[skip deploy]') }}
@@ -158,13 +164,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
-        # From main this also creates the tag, on the commit that was built.
+        # Create the release (and its tag on the built commit) first, then upload
+        # the APKs, the way ios.yml does — passing the files to `create` fails the
+        # whole step if any upload hiccups, leaving no release and no clear error.
         run: |
+          set -euxo pipefail
+          ls -la dist
           if [ -f "docs/releases/${TAG#v}.md" ]; then
-            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "BlueTokai $TAG" --notes-file "docs/releases/${TAG#v}.md"
+            notes=(--notes-file "docs/releases/${TAG#v}.md")
           else
-            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "BlueTokai $TAG" --generate-notes
+            notes=(--generate-notes)
           fi
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "BlueTokai $TAG" "${notes[@]}"
+          fi
+          gh release upload "$TAG" dist/* --clobber
 
       # The Windows, macOS and Linux apps for the same version: electron-desktop.yml builds them
       # and attaches them to this release, then redeploys the site with the Windows installer.
