@@ -1,4 +1,4 @@
-const githubRepo = typeof BUILD_GITHUB_REPO === 'string' ? BUILD_GITHUB_REPO.trim() : '';
+const siteOrigin = typeof BUILD_SITE_ORIGIN === 'string' ? BUILD_SITE_ORIGIN.trim().replace(/\/+$/, '') : '';
 
 /** Build-time configuration, from Vite's `VITE_*` environment variables. */
 export const config = {
@@ -9,5 +9,6 @@ export const config = {
   extensionFirefoxUrl: import.meta.env.VITE_EXTENSION_FIREFOX_URL || `${import.meta.env.BASE_URL}downloads/bluetokai-extension-firefox.zip`,
   /** The version the zips above hold, for the "update available" notice. */
   extensionManifestUrl: import.meta.env.VITE_EXTENSION_MANIFEST_URL || `${import.meta.env.BASE_URL}downloads/extension.json`,
-  androidAppUrl: import.meta.env.VITE_ANDROID_APP_URL || (githubRepo ? `https://github.com/${githubRepo}/releases/latest` : '../#download'),
+  /** The APK the website serves itself (scripts/build-vercel.mjs copies it into site/download/). */
+  androidAppUrl: import.meta.env.VITE_ANDROID_APP_URL || (siteOrigin ? `${siteOrigin}/download/BlueTokai.apk` : '../download/BlueTokai.apk'),
 } as const;

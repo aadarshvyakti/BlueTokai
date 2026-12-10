@@ -632,3 +632,7 @@ figcaption b { display: block; font-size: var(--step-0); font-weight: 600; color
   .aertune { grid-template-columns: 1fr; }
   .aertune img { width: 150px; }
 }
+
+/* Download buttons before the first APK is published. */
+.btn.is-soon { opacity: .55; cursor: not-allowed; }
+#apk-check { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; opacity: .7; }

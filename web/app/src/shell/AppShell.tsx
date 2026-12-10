@@ -212,7 +212,7 @@ export function AppShell() {
     );
   }
 
-  if (!banner && runtime.communityPrompts && invitation && (invitation !== 'discord' || runtime.links.discord)) {
+  if (!banner && runtime.communityPrompts && invitation === 'discord' && runtime.links.discord) {
     const discord = invitation === 'discord';
     const close = () => setInvitation(null);
     banner = (

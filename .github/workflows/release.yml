@@ -146,10 +146,12 @@ jobs:
           fi
 
       - name: Trigger Vercel redeploy
-        if: steps.version.outputs.skip != 'true' && secrets.VERCEL_DEPLOY_HOOK != ''
+        # secrets can't be used in `if:`, so check the hook inside the step.
+        if: steps.version.outputs.skip != 'true'
         env:
           HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
-        run: curl -fsSL -X POST "$HOOK"
+        run: |
+          if [ -n "$HOOK" ]; then curl -fsSL -X POST "$HOOK"; else echo "No VERCEL_DEPLOY_HOOK set; skipping."; fi
 
       - name: Remove signing material
         if: always()

@@ -1,9 +1,9 @@
-import { ArrowUpRight, AudioLines, ChevronRight, Globe, Heart, Info, Lock, Mic2, MonitorSmartphone, Palette, Play, Plug, Smartphone, Tv, Users, Wrench, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, AudioLines, ChevronRight, Globe, Heart, Info, Lock, Mic2, MonitorSmartphone, Palette, Play, Plug, Smartphone, Tv, Users, type LucideIcon } from 'lucide-react';
 import { socialLinks } from '@/config/protocol';
 import { Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { lazyRecovering } from '@/lib/staleBuild';
 import { MdOutlineExtension } from 'react-icons/md';
-import { SiApplemusic, SiDiscord, SiGithub, SiLastdotfm, SiSpotify, SiTelegram, SiYoutubemusic } from 'react-icons/si';
+import { SiApplemusic, SiDiscord, SiLastdotfm, SiSpotify, SiTelegram, SiYoutubemusic } from 'react-icons/si';
 import { PageHeader } from '@/components/PageHeader';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { LogoMark } from '@/components/icons/LogoMark';
@@ -410,8 +410,6 @@ export default function SettingsPage() {
             <section className={`${settingsUi.group}${isDesktop ? ' mt-5' : ''}`}>
               <ExternalRow href={config.androidAppUrl} icon={<Glyph Icon={Smartphone} color="#2fa84f" />} title="BlueTokai for Android" value="Download" />
               <ExternalRow href={links.tv} icon={<Glyph Icon={Tv} color="#3478f6" />} title="BlueTokai on TV" />
-              <ExternalRow href="../addons/" icon={<Glyph Icon={Wrench} color="#e5483a" />} title="Build an add-on" />
-              <ExternalRow href={links.github} icon={<Glyph Icon={SiGithub} color="#24292f" />} title="Source code" value="GitHub" />
               {links.discord && <ExternalRow href={links.discord} icon={<Glyph Icon={SiDiscord} color="#5865f2" />} title="Community" value="Discord" />}
               {/* The website, social accounts, donation page and privacy policy, each only when the dashboard sets it. */}
               {links.website && <ExternalRow href={links.website} icon={<Glyph Icon={Globe} color="#2f7d6d" />} title="Website" />}

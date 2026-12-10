@@ -1,0 +1,1 @@
+BlueTokai 1.3.0: the first BlueTokai release. Synced lyrics, offline downloads, live radio, podcasts, listening together and play-anywhere Connect between your phone, the web player and the desktop app.

@@ -25,7 +25,11 @@ async function get(path: string) {
   try { while (true) { const part = await reader.read(); if (part.done) break; size += part.value.length; if (size > 100000) throw new Error('Configuration too large'); result += decoder.decode(part.value, { stream: true }); } return result + decoder.decode(); }
   finally { await reader.cancel().catch(() => {}); }
 }
+// The website build turns this off (scripts/build-vercel.mjs): the config server only answers its
+// own origins, so from this site every request would fail and only reach a third party.
+const DISABLED = import.meta.env.VITE_REMOTE_CONFIG === 'off';
 export async function refreshConfig(force = false): Promise<void> {
+  if (DISABLED) return;
   await initialize();
   if (useRemoteConfig.getState().config.expiresAt <= Date.now()) useRemoteConfig.setState({ config: defaults() });
   if (running) return running;

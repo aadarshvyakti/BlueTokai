@@ -3,7 +3,11 @@ import { endpoint, type Addon } from '@opentune/shared/addons';
 
 const siteOrigin = typeof BUILD_SITE_ORIGIN === 'string' && BUILD_SITE_ORIGIN ? BUILD_SITE_ORIGIN : 'https://bluetokai.vercel.app';
 /** Where the site says the owner's server is; the catalog is only ever read from one of these. */
-const CONFIG_URL = `${siteOrigin}/usage-config.json`;
+// On the website, read it from the page's own origin (the site may be served from more than one
+// domain); the desktop app, which isn't served over HTTP, reads the configured site.
+const CONFIG_URL = typeof location !== 'undefined' && /^https?:$/.test(location.protocol)
+  ? `${location.origin}/usage-config.json`
+  : `${siteOrigin}/usage-config.json`;
 const CATALOG_HOSTS = ['addon-opentune.rethinknow.in', 'opentune-usage.create-a-new-site-with-sites.workers.dev'];
 /** As on Android: looked at on start and when Audio sources opens, at most this often. */
 const REFRESH_MS = 15 * 60_000;

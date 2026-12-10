@@ -138,7 +138,7 @@ jobs:
           node --test services/lossless-addon/control.test.mjs services/lossless-addon/server.test.mjs services/lossless-addon/cache.test.mjs services/lossless-addon/pool.test.mjs services/lossless-addon/usage-server.test.mjs services/lossless-addon/worker.test.mjs services/lossless-addon/control-ui.test.mjs
           node --check services/lossless-addon/control.js
           node --check usage-api/dashboard/dashboard.js
-          node --check site/download-tracking.js
+          node --check site/assets/home.js
 
       - name: Package Hostinger backend
         run: |

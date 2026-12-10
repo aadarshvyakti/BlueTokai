@@ -2,19 +2,8 @@
 # Pages has to be switched on once: Settings > Pages > Source: GitHub Actions.
 name: Website
 
+# The site is served by Vercel; this GitHub Pages copy only runs by hand.
 on:
-  push:
-    branches: [main]
-    paths: ["web/**", "site/**", "usage-api/dashboard/**", ".github/workflows/pages.yml", "scripts/prepare-usage-assets.py", "scripts/check-published-usage.py"]
-  # After every release, and after its desktop downloads are attached (an Electron desktop run that
-  # Release started; its runs for plain pushes attach nothing), so the download
-  # buttons name the new build without the page being edited. A release made by the Release workflow's own token doesn't
-  # send a release event, hence workflow_run as well.
-  workflow_run:
-    workflows: ["Release", "iOS", "Electron desktop"]
-    types: [completed]
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:

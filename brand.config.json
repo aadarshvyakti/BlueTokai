@@ -4,6 +4,6 @@
   "applicationId": "com.bluetokai.music",
   "scheme": "bluetokai",
   "githubRepo": "aadarshvyakti/BlueTokai",
-  "siteOrigin": "",
+  "siteOrigin": "https://bluetokai-music.vercel.app",
   "discordInvite": ""
 }
