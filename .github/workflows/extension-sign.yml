@@ -57,14 +57,26 @@ jobs:
           AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: node scripts/sign-firefox.mjs
 
+      # The Chrome Web Store build: Discord presence off and no `key` (the store
+      # assigns the id), ready to upload at the Web Store dashboard.
+      - name: Chrome Web Store package
+        working-directory: web/extension
+        env:
+          OPENTUNE_STORE_BUILD: '1'
+        run: pnpm exec wxt zip
+
       - name: Collect the files
         id: files
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
         run: |
           set -euo pipefail
           mkdir -p out
           cp web/app/public/downloads/*.zip out/
           xpi=$(find web/extension/.output -maxdepth 1 -name '*.xpi' | head -n 1 || true)
           if [ -n "$xpi" ]; then cp "$xpi" out/; echo "Signed .xpi: $(basename "$xpi")"; else echo "No signed .xpi (secrets not set)."; fi
+          store=$(find web/extension/.output -maxdepth 1 -name '*-chrome.zip' | head -n 1 || true)
+          if [ -n "$store" ]; then cp "$store" "out/bluetokai-chrome-web-store ($VERSION).zip"; fi
           ls -la out
 
       # One rolling release holds the current packages; the site fetches the .xpi
