@@ -1,0 +1,18 @@
+# Only the web site + web player are deployed to Vercel.
+# Ignore everything at the root, then allow back just what the build needs.
+/*
+!/web
+!/site
+!/scripts
+!/brand.config.json
+!/vercel.json
+!/.vercelignore
+
+# Never upload local installs or build output (Vercel reinstalls/rebuilds).
+node_modules
+**/node_modules
+web/**/dist
+web/**/out
+web/**/release
+.turbo
+**/.turbo
