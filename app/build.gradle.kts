@@ -20,8 +20,8 @@ android {
         applicationId = "com.bluetokai.music"
         minSdk = 26
         targetSdk = 36
-        versionCode = 49
-        versionName = "1.3.0"
+        versionCode = 50
+        versionName = "1.3.1"
         val brandFile = rootProject.file("brand.config.json")
         val brandJson = if (brandFile.exists()) groovy.json.JsonSlurper().parseText(brandFile.readText()) as Map<*, *> else emptyMap<String, Any>()
         val siteOrigin = providers.gradleProperty("bluetokaiSiteOrigin").orNull?.trim()?.takeIf { it.isNotEmpty() }
