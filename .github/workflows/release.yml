@@ -91,14 +91,25 @@ jobs:
         if: steps.version.outputs.skip != 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.BLUETOKAI_KEYSTORE_BASE64 || secrets.OPENTUNE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.BLUETOKAI_KEYSTORE_PASSWORD || secrets.OPENTUNE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.BLUETOKAI_KEY_ALIAS || secrets.OPENTUNE_KEY_ALIAS }}
         run: |
           set -euo pipefail
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
-            echo "BLUETOKAI_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
-          else
+          if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::notice::No release keystore secret configured; using debug signing."
+            exit 0
           fi
+          # base64 can arrive with line breaks (e.g. Set-Content without -NoNewline); strip whitespace first.
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          # Fail here, clearly, rather than deep in Gradle when the password or alias is wrong.
+          if ! keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null 2> "$RUNNER_TEMP/keytool.err"; then
+            echo "::error::The release keystore secrets look wrong — the APK can't be signed. keytool said:"
+            sed 's/^/::error::/' "$RUNNER_TEMP/keytool.err" || true
+            echo "::error::Check BLUETOKAI_KEYSTORE_BASE64 (the whole base64, no line breaks), BLUETOKAI_KEYSTORE_PASSWORD, and BLUETOKAI_KEY_ALIAS (the alias you gave keytool, e.g. bluetokai)."
+            exit 1
+          fi
+          echo "BLUETOKAI_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          echo "Release keystore verified: alias '$KEY_ALIAS' is present."
 
       - name: Build
         if: steps.version.outputs.skip != 'true'
