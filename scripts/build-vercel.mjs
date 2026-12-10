@@ -36,7 +36,7 @@ const siteOrigin = (
   process.env.BLUETOKAI_SITE_ORIGIN ||
   brand.siteOrigin ||
   (vercelHost ? `https://${vercelHost.replace(/^https?:\/\//, '')}` : '') ||
-  'https://bluetokai-music.vercel.app'
+  'https://aadarshvyakti.vercel.app'
 )
   .trim()
   .replace(/\/+$/, '');
@@ -87,44 +87,66 @@ fs.writeFileSync(
 const downloadDir = path.join(siteDir, 'download');
 const APK_NAME = 'BlueTokai.apk';
 
-async function mirrorApk() {
-  fs.mkdirSync(downloadDir, { recursive: true });
-  const info = { available: false };
-  if (!releaseRepo || process.env.FETCH_RELEASES === '0') return info;
+async function save(bytes, name, tag, published) {
+  fs.writeFileSync(path.join(downloadDir, APK_NAME), bytes);
+  console.log(`Mirrored ${name} (${bytes.length} bytes) -> site/download/${APK_NAME}`);
+  return {
+    available: true,
+    file: `/download/${APK_NAME}`,
+    version: String(tag || '').replace(/^v/, ''),
+    published: published || null,
+    size: bytes.length,
+    sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
+  };
+}
+
+async function download(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(180_000) });
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+
+/** From the API: the newest published release that has a phone APK. */
+async function viaApi() {
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': `${brandName}-SiteBuilder` };
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
   if (token) headers.Authorization = `Bearer ${token}`;
-  try {
-    const res = await fetch(`https://api.github.com/repos/${releaseRepo}/releases?per_page=20`, {
-      headers,
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!res.ok) throw new Error(`releases: HTTP ${res.status}`);
-    const releases = (await res.json()).filter((r) => !r.draft && !r.prerelease);
-    for (const rel of releases) {
-      const apks = (rel.assets || []).filter((a) => a.name.endsWith('.apk') && !/-(TV|Wear)-/i.test(a.name));
-      const asset = apks.find((a) => /universal/i.test(a.name)) || apks[0];
-      if (!asset) continue;
-      const apkRes = await fetch(asset.browser_download_url, { signal: AbortSignal.timeout(180_000) });
-      if (!apkRes.ok) throw new Error(`${asset.name}: HTTP ${apkRes.status}`);
-      const bytes = Buffer.from(await apkRes.arrayBuffer());
-      fs.writeFileSync(path.join(downloadDir, APK_NAME), bytes);
-      Object.assign(info, {
-        available: true,
-        file: `/download/${APK_NAME}`,
-        version: String(rel.tag_name || '').replace(/^v/, ''),
-        published: rel.published_at,
-        size: bytes.length,
-        sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
-      });
-      console.log(`Mirrored ${asset.name} (${bytes.length} bytes) -> site/download/${APK_NAME}`);
-      return info;
-    }
-    console.warn('No published release has an Android APK yet; the download button will say so.');
-  } catch (err) {
-    console.warn(`Skipping APK mirror: ${err?.message || err}`);
+  const res = await fetch(`https://api.github.com/repos/${releaseRepo}/releases?per_page=20`, {
+    headers,
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`releases API: HTTP ${res.status}`);
+  for (const rel of (await res.json()).filter((r) => !r.draft && !r.prerelease)) {
+    const apks = (rel.assets || []).filter((a) => a.name.endsWith('.apk') && !/-(TV|Wear)-/i.test(a.name));
+    const asset = apks.find((a) => /universal/i.test(a.name)) || apks[0];
+    if (asset) return save(await download(asset.browser_download_url), asset.name, rel.tag_name, rel.published_at);
   }
-  return info;
+  return null;
+}
+
+/** Without the API (its hourly limit is shared on build machines): the latest release's tag from
+ *  its page's redirect, and the universal APK by the name the release workflow gives it. */
+async function viaLatestRedirect() {
+  const res = await fetch(`https://github.com/${releaseRepo}/releases/latest`, { redirect: 'manual', signal: AbortSignal.timeout(15_000) });
+  const tag = (res.headers.get('location') || '').match(/\/releases\/tag\/([^/?#]+)/)?.[1];
+  if (!tag) return null;
+  const name = `BlueTokai-${decodeURIComponent(tag)}-universal.apk`;
+  return save(await download(`https://github.com/${releaseRepo}/releases/download/${tag}/${encodeURIComponent(name)}`), name, decodeURIComponent(tag), null);
+}
+
+async function mirrorApk() {
+  fs.mkdirSync(downloadDir, { recursive: true });
+  if (!releaseRepo || process.env.FETCH_RELEASES === '0') return { available: false };
+  for (const source of [viaApi, viaLatestRedirect]) {
+    try {
+      const info = await source();
+      if (info) return info;
+    } catch (err) {
+      console.warn(`APK mirror (${source.name}): ${err?.message || err}`);
+    }
+  }
+  console.warn('No published release has an Android APK yet; the download button will say so.');
+  return { available: false };
 }
 
 const apk = await mirrorApk();
@@ -143,7 +165,7 @@ for (const rel of siteTextFiles) {
   const full = path.join(siteDir, rel);
   if (!fs.existsSync(full)) continue;
   let content = fs.readFileSync(full, 'utf8');
-  content = content.replace(/https:\/\/bluetokai-music\.vercel\.app/g, siteOrigin);
+  content = content.replace(/https:\/\/aadarshvyakti\.vercel\.app/g, siteOrigin);
   content = content.replace(
     /((?:href|src)=["'])((?:\.\.\/|\/)?(?:assets\/[^"'?]+|favicon\.(?:ico|svg)|favicon-96x96\.png|apple-touch-icon\.png|site\.webmanifest|img\/[^"'?]+|brand-runtime\.js))(?:\?v=[^"']*)?(["'])/g,
     (_, pre, assetPath, post) => {
