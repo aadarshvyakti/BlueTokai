@@ -11,4 +11,10 @@ export const config = {
   extensionManifestUrl: import.meta.env.VITE_EXTENSION_MANIFEST_URL || `${import.meta.env.BASE_URL}downloads/extension.json`,
   /** The APK the website serves itself (scripts/build-vercel.mjs copies it into site/download/). */
   androidAppUrl: import.meta.env.VITE_ANDROID_APP_URL || (siteOrigin ? `${siteOrigin}/download/BlueTokai.apk` : '../download/BlueTokai.apk'),
+  /**
+   * The canonical public origin (brand.config `siteOrigin`), for links that are shared with
+   * other people and must point at the live site — never `window.location.origin`, which in the
+   * desktop app and the Android WebView isn't an `http(s)` origin and would otherwise be guessed.
+   */
+  siteOrigin: siteOrigin || 'https://aadarshvyakti.vercel.app',
 } as const;

@@ -1,4 +1,5 @@
 import { schnorr, secp256k1 } from '@noble/curves/secp256k1.js';
+import { config } from '@/config';
 
 /*
  * The Android app's room crypto (RoomCode.kt, Schnorr.kt), byte for byte, so
@@ -10,6 +11,13 @@ import { schnorr, secp256k1 } from '@noble/curves/secp256k1.js';
 /** No 0/O or 1/I, so a code read aloud or off a screen can't be misread. */
 export const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 export const CODE_LENGTH = 12;
+
+/**
+ * The public invite URL for a room [code]: the site's `/together/` page, which opens the room in
+ * the app or the web player. Always the canonical site origin (config.siteOrigin) — the same link
+ * whether it's shared from the browser, the desktop app or the phone.
+ */
+export const inviteLink = (code: string): string => `${config.siteOrigin}/together/#code=${code}`;
 const ITERATIONS = 40_000;
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -65,10 +73,7 @@ export class RoomCode {
   }
   /** The website's invite page, which opens the room in the app or here. */
   get link(): string {
-    const origin = typeof window !== 'undefined' && window.location?.origin?.startsWith('http')
-      ? window.location.origin
-      : 'https://bluetokai.vercel.app';
-    return `${origin}/together/#code=${this.raw}`;
+    return inviteLink(this.raw);
   }
 
   seal(plain: string) {

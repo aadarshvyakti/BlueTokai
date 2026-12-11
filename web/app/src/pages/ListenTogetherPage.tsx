@@ -1,8 +1,9 @@
-import { Check, Copy, Crown, LogOut, Send, UserMinus, Users } from 'lucide-react';
+import { Check, Copy, Crown, LogOut, Send, Share2, UserMinus, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { PageHeader } from '@/components/PageHeader';
 import { approve, createRoom, dismissEnded, joinRoom, leaveRoom, parseCode, reject, removeMember, savedName, say, setAskToJoin, setOpen, useRoom } from '@/together/room';
+import { inviteLink } from '@/together/crypto';
 import type { RoomView } from '@/together/session';
 import { usePlayer } from '@/state/player';
 import { Toggle } from './IntegrationSettings';
@@ -87,9 +88,16 @@ function Room({ view }: { view: RoomView }) {
   const autoplay = usePlayer((s) => s.autoplay);
   const [copied, setCopied] = useState<'code' | 'link' | null>(null);
   const copy = (what: 'code' | 'link') => {
-    const origin = typeof window !== 'undefined' && window.location?.origin?.startsWith('http') ? window.location.origin : 'https://bluetokai.vercel.app';
-    const text = what === 'code' ? pretty(view.code) : `${origin}/together/#code=${view.code}`;
+    const text = what === 'code' ? pretty(view.code) : inviteLink(view.code);
     void navigator.clipboard.writeText(text).then(() => { setCopied(what); setTimeout(() => setCopied(null), 1500); }, () => undefined);
+  };
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const share = () => {
+    void navigator.share({
+      title: 'Listen together',
+      text: `Join my room — code ${pretty(view.code)}`,
+      url: inviteLink(view.code),
+    }).catch(() => undefined);
   };
   const ended = view.phase === 'ended';
   return (
@@ -102,6 +110,7 @@ function Room({ view }: { view: RoomView }) {
         </p>
         {!ended && (
           <div className="mt-2 flex flex-wrap justify-center gap-2">
+            {canShare && <button className={primary} onClick={share}><Share2 size={16} className="inline" /> Share invite</button>}
             <button className={secondary} onClick={() => copy('code')}>{copied === 'code' ? <Check size={16} className="inline" /> : <Copy size={16} className="inline" />} Copy code</button>
             <button className={secondary} onClick={() => copy('link')}>{copied === 'link' ? <Check size={16} className="inline" /> : <Copy size={16} className="inline" />} Copy invite link</button>
           </div>
